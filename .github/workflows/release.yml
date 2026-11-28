@@ -1,0 +1,145 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+      - 'v*.x'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Plan
+        id: plan
+        run: |
+          plan=$(npx tsx scripts/release.ts plan)
+          echo "$plan"
+          echo "$plan" >> "$GITHUB_OUTPUT"
+
+  version:
+    name: Version pull request
+    needs: plan
+    if: needs.plan.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Opens or updates the "version packages" pull request for this branch.
+      # Pull requests opened with the default GITHUB_TOKEN do not trigger other workflows, so CI does not run on them;
+      # set a CHANGESETS_TOKEN secret (a fine-grained token with contents and pull request write access) to get CI there.
+      - name: Open the version pull request
+        uses: changesets/action/version@v2.1.2
+        with:
+          commit-message: 'chore: version packages'
+          github-token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
+          pr-title: 'chore: version packages (${{ github.ref_name }})'
+          script: npm run release:version
+
+  release:
+    name: GitHub Release
+    needs: plan
+    if: needs.plan.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build library
+        run: npm run build
+
+      - name: Build demo
+        run: npm run build:demo -- --base-href ./ --output-path dist/demo-release
+
+      - name: Zip demo
+        run: |
+          cd dist/demo-release/browser
+          zip -r "${GITHUB_WORKSPACE}/angular-billboard-demo-${VERSION}.zip" .
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ github.ref_name == 'main' }}
+        run: |
+          gh release create "$TAG" "angular-billboard-demo-${VERSION}.zip" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes \
+            --latest="$LATEST"
+
+  demo:
+    name: Demo
+    needs: [plan, release]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/demo.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+
+  npm:
+    name: Publish to npm (placeholder)
+    needs: [plan, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Placeholder: publishing to npm is not automated in this workflow yet.
+      - name: Placeholder
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: echo "::notice::angular-billboard ${VERSION} is tagged and released on GitHub. Publishing it to npm is not part of this workflow yet."

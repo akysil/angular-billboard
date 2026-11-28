@@ -20,6 +20,7 @@
         "@angular-eslint/eslint-plugin-template": "^17.5.3",
         "@angular-eslint/template-parser": "^17.5.3",
         "@arethetypeswrong/cli": "^0.18.5",
+        "@changesets/cli": "^3.1.0",
         "@eslint/js": "~8.57",
         "@types/node": "^20.19.43",
         "@vitest/coverage-v8": "~3.2.4",
@@ -56,8 +57,12 @@
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "ng": "ng",
+        "release:version": "changeset version && tsx scripts/release.ts align && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
         "start": "ng serve demo",
         "test": "vitest run --coverage",
         "test:watch": "vitest --coverage"
-    }
+    },
+    "workspaces": [
+        "projects/angular-billboard"
+    ]
 }
