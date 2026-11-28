@@ -27,12 +27,41 @@ class HostComponent {
     readonly options = signal<ChartOptions>(first);
 }
 
+@Component({
+    imports: [AngularBillboardComponent],
+    selector: 'angular-test-signal-host',
+    standalone: true,
+    template: '<angular-billboard [options]="options" (chartInit)="chart.set($event)" />',
+})
+class SignalHostComponent {
+    readonly chart = signal<Chart | null>(null);
+    readonly options = first;
+}
+
+const CHANGE_DETECTION_MODES = [
+    { name: 'with zone.js', providers: [], zoneless: false },
+    { name: 'zoneless', providers: [provideZonelessChangeDetection()], zoneless: true },
+];
+
 function chartElement(fixture: ComponentFixture<HostComponent>): HTMLElement {
     return (fixture.nativeElement as HTMLElement).querySelector('angular-billboard')!;
 }
 
 function fake(chart: Chart | undefined): FakeChart {
     return chart as unknown as FakeChart;
+}
+
+/** Runs change detection and effects like an application would, then waits until the fixture is stable. */
+async function settle(fixture: ComponentFixture<unknown>, zoneless: boolean): Promise<void> {
+    if (!zoneless) {
+        // Change detection runs inside the Angular zone, as it does in an application.
+        TestBed.inject(NgZone).run(() => {
+            fixture.detectChanges();
+            TestBed.flushEffects();
+        });
+    }
+
+    await fixture.whenStable();
 }
 
 describe('AngularBillboardComponent', () => {
@@ -50,34 +79,19 @@ describe('AngularBillboardComponent', () => {
         vi.restoreAllMocks();
     });
 
-    describe.each([
-        { name: 'with zone.js', providers: [], zoneless: false },
-        { name: 'zoneless', providers: [provideZonelessChangeDetection()], zoneless: true },
-    ])('$name', ({ providers, zoneless }) => {
+    describe.each(CHANGE_DETECTION_MODES)('$name', ({ providers, zoneless }) => {
         let fixture: ComponentFixture<HostComponent>;
         let host: HostComponent;
-
-        async function settle(): Promise<void> {
-            if (!zoneless) {
-                // Change detection runs inside the Angular zone, as it does in an application.
-                TestBed.inject(NgZone).run(() => {
-                    fixture.detectChanges();
-                    TestBed.flushEffects();
-                });
-            }
-
-            await fixture.whenStable();
-        }
 
         beforeEach(async () => {
             TestBed.configureTestingModule({ providers });
             fixture = TestBed.createComponent(HostComponent);
             host = fixture.componentInstance;
-            await settle();
+            await settle(fixture, zoneless);
         });
 
         it('creates the chart once after render and emits it', async () => {
-            await settle();
+            await settle(fixture, zoneless);
 
             expect(generate).toHaveBeenCalledOnce();
             expect(generate).toHaveBeenCalledWith({ ...first, bindto: chartElement(fixture) });
@@ -92,7 +106,7 @@ describe('AngularBillboardComponent', () => {
             const [old] = host.charts;
 
             host.options.set(second);
-            await settle();
+            await settle(fixture, zoneless);
 
             expect(fake(old).destroy).toHaveBeenCalledOnce();
             expect(generate).toHaveBeenCalledTimes(2);
@@ -111,17 +125,6 @@ describe('AngularBillboardComponent', () => {
     });
 
     it('lets a chartInit handler write signals', async () => {
-        @Component({
-            imports: [AngularBillboardComponent],
-            selector: 'angular-test-signal-host',
-            standalone: true,
-            template: '<angular-billboard [options]="options" (chartInit)="chart.set($event)" />',
-        })
-        class SignalHostComponent {
-            readonly chart = signal<Chart | null>(null);
-            readonly options = first;
-        }
-
         const fixture = TestBed.createComponent(SignalHostComponent);
 
         fixture.detectChanges();
