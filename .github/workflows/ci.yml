@@ -52,6 +52,9 @@ jobs:
       - name: Build library
         run: npm run build
 
+      - name: Check README samples
+        run: npm run check:readme
+
       - name: Build demo
         run: npm run build:demo
 
