@@ -124,7 +124,7 @@ export default tseslint.config(
     },
     {
         files: ['**/*.html'],
-        ignores: ['projects/*/src/index.html'],
+        ignores: ['projects/*/src/index.html', 'scripts/templates/*.html'],
         languageOptions: { parser: angularTemplateParser },
         plugins: { '@angular-eslint/template': angularTemplate },
         rules: {
@@ -133,8 +133,31 @@ export default tseslint.config(
         },
     },
     {
+        files: ['**/*.ts'],
+        ignores: ['**/*.spec.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    message: 'Keep HTML in a standalone .html file (templateUrl, or scripts/templates/ for scripts).',
+                    selector: 'Literal[value=/(?<![\\w])<(!doctype|[a-z][\\w-]*[\\s>])/i], TemplateElement[value.raw=/(?<![\\w])<(!doctype|[a-z][\\w-]*[\\s>])/i]',
+                },
+            ],
+        },
+    },
+    {
         extends: [vitest.configs.recommended],
         files: ['**/*.spec.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    message: 'Declare constants, functions and classes at the top level of the spec file; only `let` variables belong inside describe.',
+                    selector:
+                        ':matches(CallExpression[callee.name="describe"], CallExpression[callee.object.name="describe"], CallExpression[callee.callee.object.name="describe"]) > :function > BlockStatement > :matches(VariableDeclaration[kind="const"], FunctionDeclaration, ClassDeclaration)',
+                },
+            ],
+        },
     },
     {
         extends: [tseslint.configs.disableTypeChecked],

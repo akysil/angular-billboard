@@ -35,6 +35,17 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Check for JavaScript files
+        run: |
+          files=$(git ls-files '*.js' '*.mjs' '*.cjs' ':!eslint.config.mjs')
+          if [ -n "$files" ]; then
+            echo "::error::Write these in TypeScript instead: $files"
+            exit 1
+          fi
+
+      - name: Type-check scripts
+        run: npx tsc -p scripts/tsconfig.json
+
       - name: Unit tests with coverage
         run: npm test
 

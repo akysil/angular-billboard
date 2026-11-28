@@ -27,6 +27,12 @@ Use Node 18 or 20 (`.nvmrc` pins 20), then install with `npm ci`.
 
 The library lives in `projects/angular-billboard` and the demo app in `projects/demo`.
 
+## Conventions
+
+- Write scripts in TypeScript (`scripts/*.ts`, run with `npx tsx`). Use JavaScript only when a tool can't load TypeScript, such as `eslint.config.mjs` on ESLint 8. CI fails on any other `.js`, `.mjs` or `.cjs` file.
+- Keep HTML in standalone `.html` files: component templates in `templateUrl` files, and script output in `scripts/templates/` with `{{name}}` placeholders. ESLint flags HTML tags inside strings in non-test TypeScript files.
+- In tests, put shared values (versions, names, paths, inputs) in constants and build expectations from them instead of repeating literals. Constants, helper functions and test components go at the top level of the spec file, outside `describe`. Only `let` variables that hooks such as `beforeEach` assign go inside `describe`. Add a helper only when it does real work, not to format a one-line string. ESLint flags a `const`, function or class declared directly inside a `describe`.
+
 ## Reporting bugs
 
 Use the bug report form and include a reproduction if you can. Questions about chart options belong to billboard.js.

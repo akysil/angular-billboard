@@ -5,8 +5,9 @@ export default defineConfig({
     plugins: [angular({ tsconfig: 'tsconfig.spec.json' })],
     test: {
         coverage: {
-            exclude: ['**/*.spec.ts'],
-            include: ['projects/angular-billboard/src/**/*.ts'],
+            // deploy-demo.ts only forwards to demo-site.ts; its spec runs it in a child process, which coverage cannot see.
+            exclude: ['**/*.spec.ts', 'scripts/deploy-demo.ts'],
+            include: ['projects/angular-billboard/src/**/*.ts', 'scripts/**/*.ts'],
             provider: 'v8',
             reporter: ['text', 'html', 'lcov'],
             thresholds: {
@@ -18,7 +19,7 @@ export default defineConfig({
         },
         environment: 'jsdom',
         globals: true,
-        include: ['projects/**/*.spec.ts'],
+        include: ['projects/**/*.spec.ts', 'scripts/**/*.spec.ts'],
         setupFiles: ['test-setup.ts'],
     },
 });
