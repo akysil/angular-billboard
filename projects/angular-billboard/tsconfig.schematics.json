@@ -1,0 +1,17 @@
+{
+    "compilerOptions": {
+        "declaration": false,
+        "lib": ["ES2022"],
+        "module": "CommonJS",
+        "moduleResolution": "node",
+        "outDir": "../../dist/angular-billboard/schematics",
+        "rootDir": "schematics",
+        "skipLibCheck": true,
+        "sourceMap": false,
+        "strict": true,
+        "target": "ES2022",
+        "types": []
+    },
+    "exclude": ["schematics/**/*.spec.ts"],
+    "include": ["schematics/**/*.ts"]
+}

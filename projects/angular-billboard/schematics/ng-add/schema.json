@@ -1,0 +1,16 @@
+{
+    "$id": "angular-billboard-ng-add",
+    "$schema": "http://json-schema.org/draft-07/schema",
+    "additionalProperties": false,
+    "properties": {
+        "project": {
+            "$default": {
+                "$source": "projectName"
+            },
+            "description": "The application to add the billboard.js stylesheet to.",
+            "type": "string"
+        }
+    },
+    "title": "angular-billboard ng add",
+    "type": "object"
+}
