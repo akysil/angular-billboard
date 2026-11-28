@@ -25,7 +25,7 @@
         "@changesets/cli": "^3.1.0",
         "@eslint/js": "~8.57",
         "@schematics/angular": "~17.3.17",
-        "@types/node": "^20.19.43",
+        "@types/node": "^22.20.7",
         "@vitest/coverage-v8": "~3.2.4",
         "@vitest/eslint-plugin": "~1.1",
         "billboard.js": "^4.1.5",
@@ -48,7 +48,7 @@
         "vitest": "~3.2.4"
     },
     "engines": {
-        "node": "^18.19.0 || ^20.9.0"
+        "node": "^22.11.0"
     },
     "license": "MIT",
     "name": "angular-billboard-workspace",
@@ -56,7 +56,8 @@
     "scripts": {
         "build": "ng build angular-billboard && tsc -p projects/angular-billboard/tsconfig.schematics.json",
         "build:demo": "ng build demo",
-        "check:package": "publint dist/angular-billboard && attw --pack dist/angular-billboard --profile esm-only --ignore-rules false-cjs",
+        "check:package": "publint dist/angular-billboard && attw --pack dist/angular-billboard --profile esm-only --ignore-rules false-cjs && tsx scripts/check-package-files.ts",
+        "check:readme": "tsx scripts/check-readme.ts",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "ng": "ng",
