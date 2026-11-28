@@ -7,7 +7,7 @@ export default defineConfig({
         coverage: {
             // deploy-demo.ts and release.ts only forward to demo-site.ts and release-line.ts; their specs run them in a child process, which coverage cannot see.
             exclude: ['**/*.spec.ts', 'scripts/deploy-demo.ts', 'scripts/release.ts'],
-            include: ['projects/angular-billboard/src/**/*.ts', 'scripts/**/*.ts'],
+            include: ['projects/angular-billboard/schematics/**/*.ts', 'projects/angular-billboard/src/**/*.ts', 'scripts/**/*.ts'],
             provider: 'v8',
             reporter: ['text', 'html', 'lcov'],
             thresholds: {
