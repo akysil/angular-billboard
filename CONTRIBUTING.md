@@ -11,6 +11,11 @@ Start with the oldest [open issue that is not blocked and not assigned](https://
 1. Open or pick an issue first, so the change is agreed before you write it.
 2. Open a pull request against `main`.
 3. Add or update tests. CI must pass before merging.
+4. If the change affects the published package, add a changeset with `npx changeset` and commit the generated file in `.changeset/`. Pick `patch` for fixes and `minor` for features, never `major`: the major version always equals the Angular major version of the release line. Docs, demo and tooling changes need no changeset.
+
+## Releases
+
+Releases are made with [Changesets](https://github.com/changesets/changesets). After changesets land on `main` or a `vN.x` branch, a "version packages" pull request collects them, bumps the version and updates `projects/angular-billboard/CHANGELOG.md`. Merging that pull request tags the release `vN.x.y` and creates a GitHub Release with the built demo attached.
 
 ## Development
 
