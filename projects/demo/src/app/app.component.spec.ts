@@ -1,16 +1,82 @@
+import { Location } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
-import { describe, expect, it } from 'vitest';
+import type { Chart } from 'billboard.js';
+import { bb } from 'billboard.js';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { AppComponent } from './app.component';
+import { routes } from './app.routes';
+import { type Example, EXAMPLES } from './examples';
+
+const HEADING = 'angular-billboard demo';
+const SOURCE = 'source of';
+const FAKE_CHART = { destroy: (): void => undefined, load: (): void => undefined } as unknown as Chart;
+
+function flushSources(http: HttpTestingController, example: Example): void {
+    for (const path of example.files) {
+        http.expectOne(`examples/${path}`).flush(`${SOURCE} ${path}`);
+    }
+}
+
+function text(element: Element | null): string | undefined {
+    return element?.textContent?.trim();
+}
 
 describe('AppComponent', () => {
-    it('renders the heading', () => {
+    let generate: MockInstance<typeof bb.generate>;
+    let harness: RouterTestingHarness;
+    let http: HttpTestingController;
+
+    beforeEach(async () => {
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        generate = vi.spyOn(bb, 'generate').mockReturnValue(FAKE_CHART);
+        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes, withComponentInputBinding())] });
+        harness = await RouterTestingHarness.create();
+        http = TestBed.inject(HttpTestingController);
+    });
+
+    afterEach(() => {
+        http.verify();
+        vi.restoreAllMocks();
+        vi.useRealTimers();
+    });
+
+    it('links to every example', () => {
         const fixture = TestBed.createComponent(AppComponent);
         fixture.detectChanges();
 
         const element = fixture.nativeElement as HTMLElement;
 
-        expect(element.querySelector('h1')?.textContent).toBe('angular-billboard demo');
+        expect(text(element.querySelector('h1'))).toBe(HEADING);
+        expect([...element.querySelectorAll('nav a')].map(text)).toEqual(EXAMPLES.map((example) => example.title));
+    });
+
+    it('redirects unknown paths to the first example', async () => {
+        await harness.navigateByUrl('/unknown');
+        flushSources(http, EXAMPLES[0]);
+
+        expect(TestBed.inject(Location).path()).toBe(`/${EXAMPLES[0].path}`);
+    });
+
+    it.each(EXAMPLES)('shows the $title example with its chart and source', async (example) => {
+        await harness.navigateByUrl(`/${example.path}`);
+        flushSources(http, example);
+
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+
+        const element = harness.routeNativeElement!;
+
+        expect(text(element.querySelector('h2'))).toBe(example.title);
+        expect(element.querySelector('a')?.getAttribute('href')).toBe(example.upstream);
+        expect(element.querySelectorAll('angular-billboard').length).toBeGreaterThan(0);
+        expect(generate).toHaveBeenCalled();
+        expect([...element.querySelectorAll('figcaption')].map(text)).toEqual(example.files);
+        expect([...element.querySelectorAll('pre')].map(text)).toEqual(example.files.map((path) => `${SOURCE} ${path}`));
     });
 });

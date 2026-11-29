@@ -57,13 +57,26 @@
                     },
                     "defaultConfiguration": "production",
                     "options": {
-                        "assets": ["projects/demo/src/favicon.ico"],
+                        "assets": [
+                            "projects/demo/src/favicon.ico",
+                            {
+                                "glob": "**/*.{css,html,ts}",
+                                "ignore": ["**/*.spec.ts"],
+                                "input": "projects/demo/src/app/examples",
+                                "output": "examples"
+                            },
+                            {
+                                "glob": "*.min.css",
+                                "input": "node_modules/billboard.js/dist/theme",
+                                "output": "themes"
+                            }
+                        ],
                         "browser": "projects/demo/src/main.ts",
                         "index": "projects/demo/src/index.html",
                         "outputPath": "dist/demo",
                         "polyfills": ["zone.js"],
                         "scripts": [],
-                        "styles": ["projects/demo/src/styles.css"],
+                        "styles": ["node_modules/billboard.js/dist/billboard.css", "projects/demo/src/styles.css"],
                         "tsConfig": "projects/demo/tsconfig.app.json"
                     }
                 },

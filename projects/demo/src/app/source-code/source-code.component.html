@@ -1,0 +1,10 @@
+@for (source of sources(); track source.path) {
+    <figure>
+        <figcaption>{{ source.path }}</figcaption>
+        @if (source.code === null) {
+            <p class="unavailable">This file could not be loaded.</p>
+        } @else {
+            <pre><code>{{ source.code }}</code></pre>
+        }
+    </figure>
+}
