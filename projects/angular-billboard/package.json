@@ -31,5 +31,5 @@
     },
     "schematics": "./schematics/collection.json",
     "sideEffects": false,
-    "version": "0.1.6"
+    "version": "17.0.0"
 }
