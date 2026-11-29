@@ -5,3 +5,5 @@
 - Flag unintended changes to the documented public API, behavior, packaging, or supported Angular/billboard.js versions. Assess compatibility against the target release line, not the latest upstream releases.
 - For chart integration changes, check initialization, recreation, destruction, host binding, zone behavior, SSR, and tree shaking.
 - Require meaningful regression coverage for behavior changes. Flag redundant tests and tests that merely mirror implementation.
+- Report actionable defects with the triggering conditions and concrete impact. Distinguish observed failures from behavior inferred from the code.
+- Request changes when the evidence supports a material defect in a supported scenario or a material failure to meet the agreed requirements. Mark lower-impact findings as non-blocking.
