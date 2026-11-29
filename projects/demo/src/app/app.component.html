@@ -1,3 +1,18 @@
-<main>
+<header>
     <h1>angular-billboard demo</h1>
-</main>
+    <a href="https://github.com/akysil/angular-billboard">GitHub</a>
+</header>
+<div class="layout">
+    <nav aria-label="Examples">
+        <ul>
+            @for (example of examples; track example.path) {
+                <li>
+                    <a ariaCurrentWhenActive="page" routerLinkActive="active" [routerLink]="example.path">{{ example.title }}</a>
+                </li>
+            }
+        </ul>
+    </nav>
+    <main>
+        <router-outlet />
+    </main>
+</div>

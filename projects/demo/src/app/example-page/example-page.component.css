@@ -1,0 +1,10 @@
+.example {
+    align-items: start;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+}
+
+.chart {
+    min-width: 0;
+}

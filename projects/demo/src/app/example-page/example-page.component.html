@@ -1,0 +1,11 @@
+<h2>{{ example().title }}</h2>
+<p>
+    {{ example().description }}
+    <a [href]="example().upstream" rel="noopener" target="_blank">See it in billboard.js</a>
+</p>
+<div class="example">
+    <section aria-label="Chart" class="chart">
+        <ng-container *ngComponentOutlet="component()" />
+    </section>
+    <app-source-code [files]="example().files" />
+</div>

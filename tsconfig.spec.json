@@ -1,6 +1,9 @@
 {
     "compilerOptions": {
         "outDir": "./out-tsc/spec",
+        "paths": {
+            "angular-billboard": ["./projects/angular-billboard/src/public-api.ts"]
+        },
         "types": []
     },
     "extends": "./tsconfig.json",
