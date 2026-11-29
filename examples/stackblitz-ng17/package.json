@@ -1,0 +1,25 @@
+{
+    "dependencies": {
+        "@angular/common": "~17.3.0",
+        "@angular/compiler": "~17.3.0",
+        "@angular/core": "~17.3.0",
+        "@angular/platform-browser": "~17.3.0",
+        "angular-billboard": "^17.0.0",
+        "billboard.js": "^4.1.5",
+        "rxjs": "~7.8.0",
+        "tslib": "^2.3.0",
+        "zone.js": "~0.14.3"
+    },
+    "devDependencies": {
+        "@angular/cli": "~17.3.17",
+        "@angular/compiler-cli": "~17.3.0",
+        "@angular-devkit/build-angular": "~17.3.17",
+        "typescript": "~5.4.2"
+    },
+    "name": "angular-billboard-stackblitz-ng17",
+    "private": true,
+    "scripts": {
+        "build": "ng build",
+        "start": "ng serve"
+    }
+}

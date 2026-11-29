@@ -42,6 +42,8 @@ Then add the stylesheet to the `styles` of your application's build target in `a
 
 ## Quick start
 
+[Open in StackBlitz](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng17) to try a bar chart in Angular 17.
+
 Import `AngularBillboardComponent` into a standalone component and pass it billboard.js options:
 
 ```ts src/app/sales-chart.component.ts

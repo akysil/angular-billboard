@@ -1,0 +1,39 @@
+{
+    "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+    "cli": {
+        "analytics": false
+    },
+    "projects": {
+        "starter": {
+            "architect": {
+                "build": {
+                    "builder": "@angular-devkit/build-angular:application",
+                    "configurations": {
+                        "development": {
+                            "optimization": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "options": {
+                        "browser": "src/main.ts",
+                        "index": "src/index.html",
+                        "outputPath": "dist",
+                        "polyfills": ["zone.js"],
+                        "styles": ["node_modules/billboard.js/dist/billboard.css"],
+                        "tsConfig": "tsconfig.json"
+                    }
+                },
+                "serve": {
+                    "builder": "@angular-devkit/build-angular:dev-server",
+                    "options": {
+                        "buildTarget": "starter:build:development"
+                    }
+                }
+            },
+            "projectType": "application",
+            "root": "",
+            "sourceRoot": "src"
+        }
+    },
+    "version": 1
+}
