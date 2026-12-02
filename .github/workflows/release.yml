@@ -19,13 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      dist-tag: ${{ steps.plan.outputs.distTag }}
       mode: ${{ steps.plan.outputs.mode }}
       tag: ${{ steps.plan.outputs.tag }}
       version: ${{ steps.plan.outputs.version }}
     steps:
+      # Full history, so the tags are there to tell which versions are already released.
       - uses: actions/checkout@v4
         with:
-          fetch-tags: true
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -39,7 +41,7 @@ jobs:
       - name: Plan
         id: plan
         run: |
-          plan=$(npx tsx scripts/release.ts plan)
+          plan=$(npx tsx scripts/release.ts plan "$GITHUB_REF_NAME")
           echo "$plan"
           echo "$plan" >> "$GITHUB_OUTPUT"
 
@@ -81,9 +83,61 @@ jobs:
           pr-title: 'chore: version packages (${{ github.ref_name }})'
           script: npm run release:version
 
+  # Publishes before anything is tagged or released, because an npm version can never be published again.
+  publish:
+    name: Publish to npm
+    needs: plan
+    if: needs.plan.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DIST_TAG: ${{ needs.plan.outputs.dist-tag }}
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - name: Update npm
+        run: npm install --global npm@^11.5.1
+
+      - name: Check npm
+        id: npm
+        run: |
+          if npm view "angular-billboard@${VERSION}" version > /dev/null 2>&1; then
+            echo "::notice::angular-billboard ${VERSION} is already on npm, skipping publish."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install
+        if: steps.npm.outputs.published != 'true'
+        run: npm ci
+
+      - name: Build library
+        if: steps.npm.outputs.published != 'true'
+        run: npm run build
+
+      - name: Pack
+        if: steps.npm.outputs.published != 'true'
+        run: npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP"
+
+      - name: Publish
+        if: steps.npm.outputs.published != 'true'
+        run: npm publish "${RUNNER_TEMP}/angular-billboard-${VERSION}.tgz" --tag "$DIST_TAG"
+
   release:
     name: GitHub Release
-    needs: plan
+    needs: [plan, publish]
     if: needs.plan.outputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -142,15 +196,3 @@ jobs:
     uses: ./.github/workflows/demo.yml
     with:
       version: ${{ needs.plan.outputs.version }}
-
-  npm:
-    name: Publish to npm (placeholder)
-    needs: [plan, release]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      # Placeholder: publishing to npm is not automated in this workflow yet.
-      - name: Placeholder
-        env:
-          VERSION: ${{ needs.plan.outputs.version }}
-        run: echo "::notice::angular-billboard ${VERSION} is tagged and released on GitHub. Publishing it to npm is not part of this workflow yet."

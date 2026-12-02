@@ -19,7 +19,9 @@ export type ReleasePlan =
           reason: string;
       }
     | {
-          /** Tag the current commit and create a GitHub Release. */
+          /** The npm dist-tag to publish under, see {@link distTag}. */
+          distTag: string;
+          /** Publish to npm, then tag the current commit and create a GitHub Release. */
           mode: 'release';
           /** The git tag to create, `vN.x.y`. */
           tag: string;
@@ -38,6 +40,9 @@ const CHANGELOG_FILE = join(LIBRARY_DIR, 'CHANGELOG.md');
 const CHANGESET_DIR = '.changeset';
 const CHANGESET_README = 'README.md';
 const ANGULAR_PEER_PATTERN = /^\^(\d+)\.\d+\.\d+$/;
+const MAIN_BRANCH = 'main';
+const LATEST_TAG = 'latest';
+const LINE_BRANCH_PATTERN = /^v(\d+)\.x$/;
 
 /**
  * Reads the Angular major version of the release line from the library's `@angular/core` peer dependency.
@@ -93,13 +98,38 @@ export function alignVersion(root: string): string {
 }
 
 /**
+ * Picks the npm dist-tag for releases from a branch: `latest` on `main`, which holds the newest line,
+ * and `ngN` on the `vN.x` maintenance branch of an older line, so that it never takes over `latest`.
+ *
+ * @param branch - The branch the release workflow runs on.
+ * @param angular - The Angular major version of the line on that branch.
+ * @returns The dist-tag.
+ */
+export function distTag(branch: string, angular: number): string {
+    if (branch === MAIN_BRANCH) {
+        return LATEST_TAG;
+    }
+
+    const match = LINE_BRANCH_PATTERN.exec(branch);
+
+    if (!match || Number(match[1]) !== angular) {
+        throw new Error(`Expected branch ${MAIN_BRANCH} or v${angular}.x for the Angular ${angular} line, got "${branch}".`);
+    }
+
+    return `ng${angular}`;
+}
+
+/**
  * Decides what the release workflow does: open the version pull request while changesets are pending,
  * otherwise release the library version unless it is already tagged or does not belong to this line.
  *
  * @param root - The workspace root, a git checkout with its tags.
+ * @param branch - The branch the release workflow runs on, `main` or `vN.x`.
  * @returns The plan.
  */
-export function planRelease(root: string): ReleasePlan {
+export function planRelease(root: string, branch: string): ReleasePlan {
+    const angular = angularMajor(root);
+    const npmTag = distTag(branch, angular);
     const changesets = readdirSync(join(root, CHANGESET_DIR)).filter((file) => file.endsWith('.md') && file !== CHANGESET_README);
 
     if (changesets.length > 0) {
@@ -108,7 +138,6 @@ export function planRelease(root: string): ReleasePlan {
 
     const { version } = readLibrary(root);
     const [major] = parseVersion(version);
-    const angular = angularMajor(root);
     const tag = `v${version}`;
 
     if (major !== angular) {
@@ -119,7 +148,7 @@ export function planRelease(root: string): ReleasePlan {
         return { mode: 'none', reason: `Version ${version} is already tagged ${tag}.` };
     }
 
-    return { mode: 'release', tag, version };
+    return { distTag: npmTag, mode: 'release', tag, version };
 }
 
 /**
@@ -135,7 +164,7 @@ export function formatPlan(plan: ReleasePlan): string {
 }
 
 /**
- * Command line entry: `tsx scripts/release.ts align` after `changeset version`, or `tsx scripts/release.ts plan` in the release workflow.
+ * Command line entry: `tsx scripts/release.ts align` after `changeset version`, or `tsx scripts/release.ts plan <branch>` in the release workflow.
  *
  * @param args - The command line arguments, without the node and script paths.
  * @param root - The workspace root.
@@ -143,16 +172,24 @@ export function formatPlan(plan: ReleasePlan): string {
  */
 export function main(args: string[], root: string = process.cwd()): string {
     const [command, ...rest] = args;
+    const expected = command === 'plan' ? 1 : 0;
 
-    if (rest.length > 0) {
-        throw new Error(`Unexpected arguments: ${rest.join(' ')}.`);
+    if (rest.length > expected) {
+        throw new Error(`Unexpected arguments: ${rest.slice(expected).join(' ')}.`);
     }
 
     switch (command) {
         case 'align':
             return alignVersion(root);
-        case 'plan':
-            return formatPlan(planRelease(root));
+        case 'plan': {
+            const [branch] = rest;
+
+            if (!branch) {
+                throw new Error('Expected the branch to plan for, for example plan main.');
+            }
+
+            return formatPlan(planRelease(root, branch));
+        }
         default:
             throw new Error(`Expected a command, align or plan, got "${command ?? ''}".`);
     }

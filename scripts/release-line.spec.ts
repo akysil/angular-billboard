@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { alignVersion, angularMajor, formatPlan, main, planRelease } from './release-line';
+import { alignVersion, angularMajor, distTag, formatPlan, main, planRelease } from './release-line';
 
 const ANGULAR_MAJOR = 17;
 const ANGULAR_PEER = `^${ANGULAR_MAJOR}.3.0`;
@@ -17,6 +17,13 @@ const FIRST = `${ANGULAR_MAJOR}.0.0`;
 const MINOR = `${ANGULAR_MAJOR}.1.0`;
 const AHEAD = `${ANGULAR_MAJOR + 1}.0.0`;
 const TAG = `v${MINOR}`;
+
+const MAIN = 'main';
+const LATEST = 'latest';
+const LINE_BRANCH = `v${ANGULAR_MAJOR}.x`;
+const LINE_TAG = `ng${ANGULAR_MAJOR}`;
+const OTHER_BRANCHES = ['feature', `v${ANGULAR_MAJOR + 1}.x`, `v${ANGULAR_MAJOR}.x-beta`, `${ANGULAR_MAJOR}.x`];
+const RELEASE_OUTPUT = `mode=release\ndistTag=${LATEST}\ntag=${TAG}\nversion=${MINOR}`;
 
 const PACKAGE_NAME = 'angular-billboard';
 const LIBRARY_DIR = join('projects', PACKAGE_NAME);
@@ -121,44 +128,66 @@ describe('release line', () => {
         });
     });
 
+    describe('distTag', () => {
+        it('publishes from main under latest', () => {
+            expect(distTag(MAIN, ANGULAR_MAJOR)).toBe(LATEST);
+        });
+
+        it('publishes from the maintenance branch of the line under ngN', () => {
+            expect(distTag(LINE_BRANCH, ANGULAR_MAJOR)).toBe(LINE_TAG);
+        });
+
+        it.each(OTHER_BRANCHES)('rejects the branch %s', (branch) => {
+            expect(() => distTag(branch, ANGULAR_MAJOR)).toThrow(`Expected branch ${MAIN} or ${LINE_BRANCH} for the Angular ${ANGULAR_MAJOR} line, got "${branch}".`);
+        });
+    });
+
     describe('planRelease', () => {
         it('versions while changesets are pending', () => {
             writeLibrary(root, MINOR);
             writeFileSync(join(root, CHANGESET_DIR, CHANGESET), '');
 
-            expect(planRelease(root)).toEqual({ mode: 'version' });
+            expect(planRelease(root, MAIN)).toEqual({ mode: 'version' });
         });
 
-        it('releases an untagged version of the line', () => {
+        it('releases an untagged version of the line under the dist-tag of the branch', () => {
             writeLibrary(root, MINOR);
 
-            expect(planRelease(root)).toEqual({ mode: 'release', tag: TAG, version: MINOR });
+            expect(planRelease(root, MAIN)).toEqual({ distTag: LATEST, mode: 'release', tag: TAG, version: MINOR });
+            expect(planRelease(root, LINE_BRANCH)).toEqual({ distTag: LINE_TAG, mode: 'release', tag: TAG, version: MINOR });
+        });
+
+        it('rejects a branch outside the line, even while changesets are pending', () => {
+            writeLibrary(root, MINOR);
+            writeFileSync(join(root, CHANGESET_DIR, CHANGESET), '');
+
+            expect(() => planRelease(root, OTHER_BRANCHES[0])).toThrow(`got "${OTHER_BRANCHES[0]}"`);
         });
 
         it('does nothing when the version is already tagged', () => {
             writeLibrary(root, MINOR);
             git(root, 'tag', TAG);
 
-            expect(planRelease(root)).toEqual({ mode: 'none', reason: `Version ${MINOR} is already tagged ${TAG}.` });
+            expect(planRelease(root, MAIN)).toEqual({ mode: 'none', reason: `Version ${MINOR} is already tagged ${TAG}.` });
         });
 
         it('does nothing for a version outside the line', () => {
             writeLibrary(root, LEGACY);
 
-            expect(planRelease(root)).toEqual({ mode: 'none', reason: `Version ${LEGACY} does not belong to the Angular ${ANGULAR_MAJOR} line yet.` });
+            expect(planRelease(root, MAIN)).toEqual({ mode: 'none', reason: `Version ${LEGACY} does not belong to the Angular ${ANGULAR_MAJOR} line yet.` });
         });
 
         it('fails when git cannot check the tag', () => {
             writeLibrary(root, MINOR);
             rmSync(join(root, '.git'), { force: true, recursive: true });
 
-            expect(() => planRelease(root)).toThrow(`Could not check git tag ${TAG}: `);
+            expect(() => planRelease(root, MAIN)).toThrow(`Could not check git tag ${TAG}: `);
         });
     });
 
     describe('formatPlan', () => {
         it('writes one key=value line per field, mode first', () => {
-            expect(formatPlan({ mode: 'release', tag: TAG, version: MINOR })).toBe(`mode=release\ntag=${TAG}\nversion=${MINOR}`);
+            expect(formatPlan({ distTag: LATEST, mode: 'release', tag: TAG, version: MINOR })).toBe(RELEASE_OUTPUT);
             expect(formatPlan({ mode: 'version' })).toBe('mode=version');
         });
     });
@@ -170,14 +199,18 @@ describe('release line', () => {
             expect(main(['align'], root)).toBe(`Version ${MINOR} matches Angular ${ANGULAR_MAJOR}.`);
         });
 
-        it('prints the plan', () => {
+        it('prints the plan for a branch', () => {
             writeLibrary(root, MINOR);
 
-            expect(main(['plan'], root)).toBe(`mode=release\ntag=${TAG}\nversion=${MINOR}`);
+            expect(main(['plan', MAIN], root)).toBe(RELEASE_OUTPUT);
         });
 
         it('uses the current folder by default', () => {
-            expect(main(['plan'])).toMatch(/^mode=/);
+            expect(main(['plan', MAIN])).toMatch(/^mode=/);
+        });
+
+        it('rejects a plan without a branch', () => {
+            expect(() => main(['plan'], root)).toThrow('Expected the branch to plan for, for example plan main.');
         });
 
         it('rejects a missing or unknown command', () => {
@@ -186,7 +219,8 @@ describe('release line', () => {
         });
 
         it('rejects extra arguments', () => {
-            expect(() => main(['plan', '--force'], root)).toThrow('Unexpected arguments: --force.');
+            expect(() => main(['plan', MAIN, '--force'], root)).toThrow('Unexpected arguments: --force.');
+            expect(() => main(['align', MAIN], root)).toThrow(`Unexpected arguments: ${MAIN}.`);
         });
     });
 
@@ -194,10 +228,10 @@ describe('release line', () => {
         it('prints the plan', () => {
             writeLibrary(root, MINOR);
 
-            const result = spawnSync(TSX, [SCRIPT, 'plan'], { cwd: root, encoding: 'utf8' });
+            const result = spawnSync(TSX, [SCRIPT, 'plan', MAIN], { cwd: root, encoding: 'utf8' });
 
             expect(result.status).toBe(0);
-            expect(result.stdout).toBe(`mode=release\ntag=${TAG}\nversion=${MINOR}\n`);
+            expect(result.stdout).toBe(`${RELEASE_OUTPUT}\n`);
         });
 
         it('exits with an error message on invalid input', () => {
