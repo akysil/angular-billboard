@@ -5,6 +5,14 @@ on:
     branches:
       - main
       - 'v*.x'
+  # Publishes a version that is already tagged, for example one tagged before this workflow published to npm.
+  # Run it on the branch of the tag's line; it only publishes to npm and creates no tag, release or demo.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish to npm, for example v17.0.0
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -40,8 +48,14 @@ jobs:
 
       - name: Plan
         id: plan
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
-          plan=$(npx tsx scripts/release.ts plan "$GITHUB_REF_NAME")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            plan=$(npx tsx scripts/release.ts plan-tag "$GITHUB_REF_NAME" "$TAG")
+          else
+            plan=$(npx tsx scripts/release.ts plan "$GITHUB_REF_NAME")
+          fi
           echo "$plan"
           echo "$plan" >> "$GITHUB_OUTPUT"
 
@@ -87,7 +101,7 @@ jobs:
   publish:
     name: Publish to npm
     needs: plan
-    if: needs.plan.outputs.mode == 'release'
+    if: needs.plan.outputs.mode == 'release' || needs.plan.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -95,8 +109,11 @@ jobs:
       id-token: write
     env:
       DIST_TAG: ${{ needs.plan.outputs.dist-tag }}
+      MODE: ${{ needs.plan.outputs.mode }}
+      TAG: ${{ needs.plan.outputs.tag }}
       VERSION: ${{ needs.plan.outputs.version }}
     steps:
+      # Always builds the run's own commit, which the provenance names. A manual run also builds its tag and checks that both packages are identical.
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -111,21 +128,45 @@ jobs:
       - name: Update npm
         run: npm install --global npm@^11.5.1
 
+      - name: Install
+        run: npm ci
+
       - name: Check npm
         id: npm
         run: |
           if npm view "angular-billboard@${VERSION}" version > /dev/null 2>&1; then
+            if [[ "$MODE" == publish ]]; then
+              echo "::error::angular-billboard ${VERSION} is already on npm."
+              exit 1
+            fi
             echo "::notice::angular-billboard ${VERSION} is already on npm, skipping publish."
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install
+      # Never moves the dist-tag back to an older version, for example when publishing an older tag by hand.
+      # A failed registry lookup stops the job instead of counting as a missing dist-tag.
+      - name: Check dist-tag
         if: steps.npm.outputs.published != 'true'
-        run: npm ci
+        run: |
+          tags=$(npm view angular-billboard dist-tags --json)
+          current=$(jq --raw-output --arg tag "$DIST_TAG" '.[$tag] // "none"' <<< "$tags")
+          npx tsx scripts/release.ts check-dist-tag "$VERSION" "$current"
 
       - name: Build library
         if: steps.npm.outputs.published != 'true'
         run: npm run build
+
+      - name: Compare with the tag
+        if: steps.npm.outputs.published != 'true' && needs.plan.outputs.mode == 'publish'
+        run: |
+          tagged="${RUNNER_TEMP}/tagged"
+          git fetch --quiet --depth=1 origin "+refs/tags/${TAG}:refs/tags/${TAG}"
+          git worktree add --quiet "$tagged" "$TAG"
+          (cd "$tagged" && npm ci && npm run build)
+          if ! diff -r "${tagged}/dist/angular-billboard" dist/angular-billboard; then
+            echo "::error::The package built from this commit differs from the one built from ${TAG}."
+            exit 1
+          fi
 
       - name: Pack
         if: steps.npm.outputs.published != 'true'

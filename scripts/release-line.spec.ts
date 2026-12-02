@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { alignVersion, angularMajor, distTag, formatPlan, main, planRelease } from './release-line';
+import { alignVersion, angularMajor, checkDistTag, distTag, formatPlan, main, planRelease, planTag } from './release-line';
 
 const ANGULAR_MAJOR = 17;
 const ANGULAR_PEER = `^${ANGULAR_MAJOR}.3.0`;
@@ -24,6 +24,11 @@ const LINE_BRANCH = `v${ANGULAR_MAJOR}.x`;
 const LINE_TAG = `ng${ANGULAR_MAJOR}`;
 const OTHER_BRANCHES = ['feature', `v${ANGULAR_MAJOR + 1}.x`, `v${ANGULAR_MAJOR}.x-beta`, `${ANGULAR_MAJOR}.x`];
 const RELEASE_OUTPUT = `mode=release\ndistTag=${LATEST}\ntag=${TAG}\nversion=${MINOR}`;
+const PUBLISH_OUTPUT = `mode=publish\ndistTag=${LATEST}\ntag=${TAG}\nversion=${MINOR}`;
+const OTHER_TAG = `v${ANGULAR_MAJOR}.2.0`;
+const NEWER = `${ANGULAR_MAJOR}.2.0`;
+const NO_VERSION = 'none';
+const LIBRARY_SOURCE = 'index.ts';
 
 const PACKAGE_NAME = 'angular-billboard';
 const LIBRARY_DIR = join('projects', PACKAGE_NAME);
@@ -34,6 +39,7 @@ const CHANGESET_README = 'README.md';
 const CHANGESET = 'brave-lions-sing.md';
 
 const PEERS = { '@angular/core': ANGULAR_PEER, 'billboard.js': BILLBOARD_PEER };
+const NEXT_PEERS = { ...PEERS, '@angular/core': `^${ANGULAR_MAJOR + 1}.0.0` };
 const INVALID_PEERS: Record<string, string>[] = [{}, { '@angular/core': '>=17.0.0' }];
 const CHANGELOG_TITLE = '# Changelog\n\n';
 const CHANGES = '### Minor Changes\n\n- Add a feature\n';
@@ -54,6 +60,13 @@ function git(root: string, ...args: string[]): void {
     if (result.status !== 0) {
         throw new Error(result.stderr);
     }
+}
+
+/** Writes the library package.json of `root` and commits it. */
+function commitLibrary(root: string, version: string, peerDependencies: Record<string, string> = PEERS): void {
+    writeLibrary(root, version, peerDependencies);
+    git(root, 'add', '--all');
+    git(root, 'commit', '--quiet', '--message', version);
 }
 
 /** Reads a file of `root`. */
@@ -185,6 +198,85 @@ describe('release line', () => {
         });
     });
 
+    describe('planTag', () => {
+        it('publishes an existing tag of the line under the dist-tag of the branch', () => {
+            commitLibrary(root, MINOR);
+            git(root, 'tag', TAG);
+
+            expect(planTag(root, MAIN, TAG)).toEqual({ distTag: LATEST, mode: 'publish', tag: TAG, version: MINOR });
+            expect(planTag(root, LINE_BRANCH, TAG)).toEqual({ distTag: LINE_TAG, mode: 'publish', tag: TAG, version: MINOR });
+        });
+
+        it('rejects a branch outside the line', () => {
+            commitLibrary(root, MINOR);
+            git(root, 'tag', TAG);
+
+            expect(() => planTag(root, OTHER_BRANCHES[0], TAG)).toThrow(`got "${OTHER_BRANCHES[0]}"`);
+        });
+
+        it('rejects a tag that does not exist', () => {
+            commitLibrary(root, MINOR);
+
+            expect(() => planTag(root, MAIN, TAG)).toThrow(`Tag ${TAG} does not exist.`);
+        });
+
+        it('rejects a tag that is not on the branch', () => {
+            commitLibrary(root, LEGACY);
+            commitLibrary(root, MINOR);
+            git(root, 'tag', TAG);
+            git(root, 'reset', '--quiet', '--hard', 'HEAD~1');
+            writeLibrary(root, MINOR);
+
+            expect(() => planTag(root, MAIN, TAG)).toThrow(`Tag ${TAG} is not on branch ${MAIN}.`);
+        });
+
+        it('rejects a tag that holds another version', () => {
+            commitLibrary(root, MINOR);
+            git(root, 'tag', OTHER_TAG);
+
+            expect(() => planTag(root, MAIN, OTHER_TAG)).toThrow(`Tag ${OTHER_TAG} holds version ${MINOR}.`);
+        });
+
+        it('rejects a tag of an older line', () => {
+            commitLibrary(root, MINOR);
+            git(root, 'tag', TAG);
+            commitLibrary(root, AHEAD, NEXT_PEERS);
+
+            expect(() => planTag(root, MAIN, TAG)).toThrow(`Version ${MINOR} does not belong to the Angular ${ANGULAR_MAJOR + 1} line on branch ${MAIN}.`);
+        });
+
+        it('rejects a tag when the library changed on the branch since', () => {
+            commitLibrary(root, MINOR);
+            git(root, 'tag', TAG);
+            writeFileSync(join(root, LIBRARY_DIR, LIBRARY_SOURCE), '');
+            git(root, 'add', '--all');
+            git(root, 'commit', '--quiet', '--message', LIBRARY_SOURCE);
+
+            expect(() => planTag(root, MAIN, TAG)).toThrow(`The library changed on branch ${MAIN} since ${TAG}.`);
+        });
+
+        it('fails when the tag has no library package.json', () => {
+            git(root, 'tag', TAG);
+            writeLibrary(root, MINOR);
+
+            expect(() => planTag(root, MAIN, TAG)).toThrow(`git show ${TAG}:projects/${PACKAGE_NAME}/package.json failed: `);
+        });
+    });
+
+    describe('checkDistTag', () => {
+        it.each([
+            [MINOR, NO_VERSION],
+            [MINOR, FIRST],
+            [MINOR, MINOR],
+        ])('lets %s take a dist-tag at %s', (version, current) => {
+            expect(checkDistTag(version, current)).toBe(`Version ${version} can take the dist-tag from ${current}.`);
+        });
+
+        it('rejects moving a dist-tag back to an older version', () => {
+            expect(() => checkDistTag(MINOR, NEWER)).toThrow(`Version ${MINOR} is older than ${NEWER}, which the dist-tag already points to.`);
+        });
+    });
+
     describe('formatPlan', () => {
         it('writes one key=value line per field, mode first', () => {
             expect(formatPlan({ distTag: LATEST, mode: 'release', tag: TAG, version: MINOR })).toBe(RELEASE_OUTPUT);
@@ -205,17 +297,29 @@ describe('release line', () => {
             expect(main(['plan', MAIN], root)).toBe(RELEASE_OUTPUT);
         });
 
+        it('prints the plan for an existing tag', () => {
+            commitLibrary(root, MINOR);
+            git(root, 'tag', TAG);
+
+            expect(main(['plan-tag', MAIN, TAG], root)).toBe(PUBLISH_OUTPUT);
+        });
+
+        it('checks a dist-tag', () => {
+            expect(main(['check-dist-tag', MINOR, NO_VERSION], root)).toBe(`Version ${MINOR} can take the dist-tag from ${NO_VERSION}.`);
+        });
+
         it('uses the current folder by default', () => {
             expect(main(['plan', MAIN])).toMatch(/^mode=/);
         });
 
-        it('rejects a plan without a branch', () => {
-            expect(() => main(['plan'], root)).toThrow('Expected the branch to plan for, for example plan main.');
+        it('rejects missing arguments', () => {
+            expect(() => main(['plan'], root)).toThrow('Expected plan BRANCH.');
+            expect(() => main(['plan-tag', MAIN], root)).toThrow('Expected plan-tag BRANCH TAG.');
         });
 
         it('rejects a missing or unknown command', () => {
-            expect(() => main([], root)).toThrow('Expected a command, align or plan, got "".');
-            expect(() => main(['publish'], root)).toThrow('Expected a command, align or plan, got "publish".');
+            expect(() => main([], root)).toThrow('Expected a command, align, check-dist-tag, plan, plan-tag, got "".');
+            expect(() => main(['publish'], root)).toThrow('Expected a command, align, check-dist-tag, plan, plan-tag, got "publish".');
         });
 
         it('rejects extra arguments', () => {
@@ -238,7 +342,7 @@ describe('release line', () => {
             const result = spawnSync(TSX, [SCRIPT], { cwd: root, encoding: 'utf8' });
 
             expect(result.status).toBe(1);
-            expect(result.stderr).toBe('Expected a command, align or plan, got "".\n');
+            expect(result.stderr).toBe('Expected a command, align, check-dist-tag, plan, plan-tag, got "".\n');
         });
     });
 });
