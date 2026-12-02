@@ -49,10 +49,16 @@ jobs:
     if: needs.plan.outputs.mode == 'version'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -66,13 +72,12 @@ jobs:
         run: npm ci
 
       # Opens or updates the "version packages" pull request for this branch.
-      # Pull requests opened with the default GITHUB_TOKEN do not trigger other workflows, so CI does not run on them;
-      # set a CHANGESETS_TOKEN secret (a fine-grained token with contents and pull request write access) to get CI there.
+      # It uses the app token because pull requests opened with the default GITHUB_TOKEN do not trigger other workflows, so CI would not run on them.
       - name: Open the version pull request
         uses: changesets/action/version@v2.1.2
         with:
           commit-message: 'chore: version packages'
-          github-token: ${{ secrets.CHANGESETS_TOKEN || github.token }}
+          github-token: ${{ steps.app-token.outputs.token }}
           pr-title: 'chore: version packages (${{ github.ref_name }})'
           script: npm run release:version
 
@@ -82,8 +87,6 @@ jobs:
     if: needs.plan.outputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: write
     env:
       TAG: ${{ needs.plan.outputs.tag }}
       VERSION: ${{ needs.plan.outputs.version }}
@@ -111,10 +114,18 @@ jobs:
           cd dist/demo-release/browser
           zip -r "${GITHUB_WORKSPACE}/angular-billboard-demo-${VERSION}.zip" .
 
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - name: Create tag and GitHub Release
         env:
           GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           LATEST: ${{ github.ref_name == 'main' }}
         run: |
           gh release create "$TAG" "angular-billboard-demo-${VERSION}.zip" \
