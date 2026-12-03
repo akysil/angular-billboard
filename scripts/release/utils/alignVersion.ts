@@ -2,9 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { parseVersion } from '../../utils';
+import { LIBRARY_DIR } from '../CONSTANTS';
 
 import { angularMajor } from './angularMajor';
-import { LIBRARY_DIR } from './LIBRARY_DIR';
 import { readLibrary } from './readLibrary';
 
 const PACKAGE_FILE = join(LIBRARY_DIR, 'package.json');

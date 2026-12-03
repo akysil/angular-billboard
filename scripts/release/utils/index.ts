@@ -5,7 +5,6 @@ export * from './distTag';
 export * from './formatPlan';
 export * from './git';
 export * from './isAncestor';
-export * from './LIBRARY_DIR';
 export * from './main';
 export * from './planRelease';
 export * from './planTag';

@@ -2,10 +2,9 @@ import path from 'node:path';
 
 import type { Rule } from 'eslint';
 
-import { CAMEL_CASE } from './CAMEL_CASE';
+import { CAMEL_CASE, PASCAL_CASE } from '../CONSTANTS';
+
 import { exportedNames } from './exportedNames';
-import { PASCAL_CASE } from './PASCAL_CASE';
-import { UPPER_SNAKE_CASE } from './UPPER_SNAKE_CASE';
 
 /** The case each kind of exported declaration takes. */
 const EXPORT_CASES: Record<string, { cases: RegExp[]; label: string }> = {
@@ -14,7 +13,7 @@ const EXPORT_CASES: Record<string, { cases: RegExp[]; label: string }> = {
     TSEnumDeclaration: { cases: [PASCAL_CASE], label: 'PascalCase' },
     TSInterfaceDeclaration: { cases: [PASCAL_CASE], label: 'PascalCase' },
     TSTypeAliasDeclaration: { cases: [PASCAL_CASE], label: 'PascalCase' },
-    VariableDeclaration: { cases: [CAMEL_CASE, UPPER_SNAKE_CASE], label: 'camelCase or UPPER_SNAKE_CASE' },
+    VariableDeclaration: { cases: [CAMEL_CASE], label: 'camelCase; an UPPER_SNAKE_CASE constant goes in CONSTANTS.ts' },
 };
 
 export const exportName: Rule.RuleModule = {

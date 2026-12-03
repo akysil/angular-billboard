@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import type { Rule } from 'eslint';
 
-import { SHARED_FOLDERS } from './SHARED_FOLDERS';
+import { SHARED_FOLDERS } from '../CONSTANTS';
 
 /** Whether `source`, imported by the linted file, is a script folder or its index.ts. */
 export function isScriptFolder(context: Rule.RuleContext, source: string): boolean {

@@ -1,7 +1,8 @@
 import type { Rule } from 'eslint';
 
+import { SHARED_FOLDERS } from '../CONSTANTS';
+
 import { layoutSegments } from './layoutSegments';
-import { SHARED_FOLDERS } from './SHARED_FOLDERS';
 
 const SIBLING = /^\.\/[^/]+$/;
 

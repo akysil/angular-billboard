@@ -1,9 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { LIBRARY_DIR } from '../CONSTANTS';
 import type { LibraryPackage } from '../models';
-
-import { LIBRARY_DIR } from './LIBRARY_DIR';
 
 /**
  * Reads the library's package.json.

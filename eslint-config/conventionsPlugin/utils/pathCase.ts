@@ -2,10 +2,9 @@ import path from 'node:path';
 
 import type { Rule } from 'eslint';
 
-import { CAMEL_CASE } from './CAMEL_CASE';
+import { CAMEL_CASE, PASCAL_CASE, UPPER_SNAKE_CASE } from '../CONSTANTS';
+
 import { layoutSegments } from './layoutSegments';
-import { PASCAL_CASE } from './PASCAL_CASE';
-import { UPPER_SNAKE_CASE } from './UPPER_SNAKE_CASE';
 
 export const pathCase: Rule.RuleModule = {
     create: (context): Rule.RuleListener => ({

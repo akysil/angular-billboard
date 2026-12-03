@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { PACKAGE_FILES } from './PACKAGE_FILES';
+import { PACKAGE_FILES } from '../CONSTANTS';
 
 /**
  * Checks that a built package contains the repository's README and license, with the same content.
