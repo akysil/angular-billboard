@@ -64,49 +64,11 @@ export class VisitsChartComponent {
 | `options`   | input, required | `ChartOptions` | billboard.js options. A new object creates the chart again. `bindto` is ignored. |
 | `chartInit` | output          | `Chart`        | The billboard.js chart, emitted each time one is created.                        |
 
-The chart is destroyed with the component.
-
 Option callbacks such as `data.onclick` run outside Angular's zone, so update the view from them with signals.
 
 ## Server-side rendering
 
 On the server, `<angular-billboard>` renders empty and billboard.js is not called. No setup is needed.
-
-## Smaller bundles
-
-Chart types and features are modules: only those you import are bundled. Use `type: line()`, not `type: 'line'`, which loads nothing.
-
-```ts src/app/zoom-options.ts
-import { type ChartOptions, line, zoom } from 'billboard.js';
-
-export const zoomOptions: ChartOptions = {
-    data: {
-        columns: [['temperature', 12, 14, 13, 17, 21, 19]],
-        type: line(),
-    },
-    zoom: {
-        enabled: zoom(),
-    },
-};
-```
-
-## Canvas rendering
-
-For large datasets, billboard.js 4 can draw on one `<canvas>`: import from `billboard.js/canvas` and set `render.mode`. See [canvas rendering mode](https://github.com/naver/billboard.js/blob/master/CHANGELOG-v4.md#canvas-rendering-mode) for what it supports.
-
-```ts src/app/canvas-options.ts
-import { bar, canvas, type ChartOptions } from 'billboard.js/canvas';
-
-export const canvasOptions: ChartOptions = {
-    data: {
-        columns: [['requests', ...Array.from({ length: 5000 }, (_, index) => index % 100)]],
-        type: bar(),
-    },
-    render: {
-        mode: canvas(),
-    },
-};
-```
 
 ## Migrating from 0.x
 
