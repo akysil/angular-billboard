@@ -3,13 +3,11 @@ import checkFile from 'eslint-plugin-check-file';
 
 import { CONSTANT_OUTSIDE_CONSTANTS, INDEX_EXPORT_ALL_ONLY, INDEX_SIBLINGS_ONLY, NO_INLINE_HTML, NO_SCRIPT_FOLDER_IMPORT, ONE_EXPORT } from './CONSTANTS';
 
-/** The folders that follow the Scripts and ESLint config conventions in CONTRIBUTING.md. */
-const FOLDERS = ['scripts', 'eslint-config'];
+const CONVENTION_FOLDERS = ['scripts', 'eslint-config'];
 
-/** Lints the conventions that stock rules can check; CONTRIBUTING.md lists the rest, which review checks. */
 export const conventionsConfig = defineConfig([
     {
-        files: FOLDERS.map((folder) => `${folder}/**/*.ts`),
+        files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/*.ts`),
         ignores: ['**/*.d.ts'],
         plugins: { 'check-file': checkFile },
         rules: {
@@ -29,13 +27,13 @@ export const conventionsConfig = defineConfig([
         },
     },
     {
-        files: FOLDERS.map((folder) => `${folder}/**/index.ts`),
+        files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/index.ts`),
         rules: {
             'no-restricted-syntax': ['error', NO_INLINE_HTML, INDEX_EXPORT_ALL_ONLY, INDEX_SIBLINGS_ONLY],
         },
     },
     {
-        files: FOLDERS.map((folder) => `${folder}/**/*.ts`),
+        files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/*.ts`),
         // CONSTANTS.ts holds every exported constant of its folder.
         ignores: ['**/*.d.ts', '**/*.spec.ts', '**/index.ts', '**/CONSTANTS.ts'],
         rules: {
