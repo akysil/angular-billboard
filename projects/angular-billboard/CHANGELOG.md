@@ -1,5 +1,11 @@
 # Changelog
 
+## 18.0.0
+
+### Minor Changes
+
+- f21e60d: Support Angular 18. This release line requires `@angular/core` 18, and `ng add` installs with the Angular 18 schematics.
+
 ## 17.0.1
 
 ### Patch Changes
