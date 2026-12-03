@@ -1,5 +1,11 @@
 # Changelog
 
+## 17.0.1
+
+### Patch Changes
+
+- e5f3115: Render `<angular-billboard>` as a block, so a chart without `size.height` gets its default height instead of one measured from a surrounding element.
+
 ## 17.0.0
 
 ### Minor Changes
