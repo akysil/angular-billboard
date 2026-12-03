@@ -32,7 +32,7 @@ describe('AngularBillboardComponent on the server', () => {
     it('renders without calling billboard.js', async () => {
         const generate = vi.spyOn(bb, 'generate');
 
-        const html = await renderApplication(() => bootstrapApplication(HostComponent, { providers: [provideServerRendering()] }), {
+        const html = await renderApplication((context) => bootstrapApplication(HostComponent, { providers: [provideServerRendering()] }, context), {
             document: '<html><body><angular-test-host></angular-test-host></body></html>',
         });
 
