@@ -124,7 +124,7 @@ export default tseslint.config(
     },
     {
         files: ['**/*.html'],
-        ignores: ['projects/*/src/index.html', 'scripts/templates/*.html'],
+        ignores: ['examples/*/src/index.html', 'projects/*/src/index.html', 'scripts/templates/*.html'],
         languageOptions: { parser: angularTemplateParser },
         plugins: { '@angular-eslint/template': angularTemplate },
         rules: {
