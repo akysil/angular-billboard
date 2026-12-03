@@ -66,47 +66,7 @@ export class VisitsChartComponent {
 
 The chart is destroyed with the component.
 
-## Callbacks
-
-The chart runs outside Angular's zone, so with zone.js, option callbacks such as `data.onclick` do too. Update the view from them inside `NgZone.run()`:
-
-```ts src/app/share-chart.component.ts
-import { ChangeDetectionStrategy, Component, inject, NgZone, signal } from '@angular/core';
-import { AngularBillboardComponent } from 'angular-billboard';
-import { type ChartOptions, pie } from 'billboard.js';
-
-@Component({
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [AngularBillboardComponent],
-    selector: 'app-share-chart',
-    standalone: true,
-    templateUrl: './share-chart.component.html',
-})
-export class ShareChartComponent {
-    private readonly zone = inject(NgZone);
-
-    readonly selected = signal<string | null>(null);
-
-    readonly options: ChartOptions = {
-        data: {
-            columns: [
-                ['chrome', 64],
-                ['safari', 19],
-                ['firefox', 3],
-            ],
-            onclick: (item) => this.zone.run(() => this.selected.set(item.id)),
-            type: pie(),
-        },
-    };
-}
-```
-
-```html src/app/share-chart.component.html
-<angular-billboard [options]="options" />
-@if (selected(); as id) {
-    <p>Selected: {{ id }}</p>
-}
-```
+Option callbacks such as `data.onclick` run outside Angular's zone, so update the view from them with signals.
 
 ## Server-side rendering
 
