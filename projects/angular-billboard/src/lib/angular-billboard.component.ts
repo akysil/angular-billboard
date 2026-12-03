@@ -20,6 +20,8 @@ import { ChartController } from './chart-controller';
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'angular-billboard',
     standalone: true,
+    // A custom element is inline by default, and billboard.js would then measure an ancestor's height instead of the component's.
+    styles: ':host { display: block; }',
     template: '',
 })
 export class AngularBillboardComponent {

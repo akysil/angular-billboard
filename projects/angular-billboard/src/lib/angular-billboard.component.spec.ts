@@ -115,6 +115,10 @@ describe('AngularBillboardComponent', () => {
             expect(fake(host.charts[1]).destroy).not.toHaveBeenCalled();
         });
 
+        it('renders the host as a block, so billboard.js measures the component itself', () => {
+            expect(getComputedStyle(chartElement(fixture)).display).toBe('block');
+        });
+
         it('destroys the chart when the component is destroyed', () => {
             const [chart] = host.charts;
 
