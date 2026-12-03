@@ -1,7 +1,10 @@
+import path from 'node:path';
+
 import angular from '@angular-eslint/eslint-plugin';
 import angularTemplate from '@angular-eslint/eslint-plugin-template';
 import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
+import type { ESLint, Linter } from 'eslint';
 import { defineConfig } from 'eslint/config';
 import perfectionist from 'eslint-plugin-perfectionist';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
@@ -9,23 +12,28 @@ import sortDestructureKeys from 'eslint-plugin-sort-destructure-keys';
 import tsdoc from 'eslint-plugin-tsdoc';
 import tseslint from 'typescript-eslint';
 
+/* angular-eslint types its plugins and configs for an older ESLint API; ESLint 10 runs them unchanged. */
+const angularPlugin = angular as unknown as ESLint.Plugin;
+const angularRules = angular.configs.recommended.rules as Linter.RulesRecord;
+const inlineTemplates = angularTemplate.processors['extract-inline-html'] as Linter.Processor;
+
 const sortOptions = { ignoreCase: true, order: 'asc', type: 'natural' } as const;
 
 export const typescriptConfig = defineConfig([
     {
         extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked, tseslint.configs.stylisticTypeChecked],
         files: ['**/*.ts', '**/*.mts'],
-        languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+        languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: path.dirname(import.meta.dirname) } },
         plugins: {
-            '@angular-eslint': angular,
+            '@angular-eslint': angularPlugin,
             perfectionist,
             'simple-import-sort': simpleImportSort,
             'sort-destructure-keys': sortDestructureKeys,
             tsdoc,
         },
-        processor: angularTemplate.processors['extract-inline-html'],
+        processor: inlineTemplates,
         rules: {
-            ...angular.configs.recommended.rules,
+            ...angularRules,
             /* Dropped from angular-eslint's recommended set after 17; kept so the rules stay as they were. */
             '@angular-eslint/component-class-suffix': 'error',
             '@angular-eslint/directive-class-suffix': 'error',

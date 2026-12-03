@@ -1,7 +1,8 @@
+import type { Linter } from 'eslint';
 import { defineConfig } from 'eslint/config';
 import jsonc from 'eslint-plugin-jsonc';
 
-const sortKeys = ['error', 'asc', { caseSensitive: false, natural: true }] as const;
+const sortKeys: Linter.RuleEntry = ['error', 'asc', { caseSensitive: false, natural: true }];
 
 export const jsonConfig = defineConfig([
     {
