@@ -35,7 +35,7 @@ const SCRIPT = resolve('scripts/deploy-demo.ts');
 
 const LINE_VALUES = { billboard: BILLBOARD, billboardMajor: String(BILLBOARD_MAJOR), line: LINE, major: String(LINE_MAJOR), version: FIRST };
 const RAW_HTML = '<i>x</i>';
-const SITE_LINE = { angular: ANGULAR, billboard: BILLBOARD, major: LINE_MAJOR, snapshots: [FIRST], version: FIRST };
+const SITE_LINE = { angular: ANGULAR, billboard: BILLBOARD, major: LINE_MAJOR, version: FIRST };
 
 /** Creates an extracted release under `<releases>/<version>/`: a demo whose index.html contains the version, and a lockfile. */
 function release(releases: string, version: string, packages: Record<string, { version?: string }> = defaultPackages(version)): string {
@@ -128,36 +128,29 @@ describe('demo site', () => {
     });
 
     describe('buildSite', () => {
-        it('publishes the line folder, the snapshot folder and the index', () => {
+        it('publishes the line folder and the index', () => {
             const lines = buildSite([readRelease(release(releases, FIRST), FIRST)], site);
 
             expect(lines).toEqual([SITE_LINE]);
             expect(read(site, LINE, INDEX)).toBe(FIRST);
-            expect(read(site, LINE, FIRST, INDEX)).toBe(FIRST);
+            expect(existsSync(join(site, LINE, FIRST))).toBe(false);
             expect(read(site, '.nojekyll')).toBe('');
             expect(read(site, INDEX)).toContain(`<a href="${LINE}/">${FIRST}</a>`);
         });
 
-        it('serves the highest version of each line and keeps every snapshot', () => {
+        it('serves only the highest version of each line', () => {
             const demos = [MINOR, NEXT_LINE, FIRST, PATCH].map((version) => readRelease(release(releases, version), version));
             const lines = buildSite(demos, site);
 
-            expect(lines.map(({ snapshots, version }) => [version, snapshots])).toEqual([
-                [NEXT_LINE, [NEXT_LINE]],
-                [MINOR, [MINOR, PATCH, FIRST]],
-            ]);
+            expect(lines.map(({ version }) => version)).toEqual([NEXT_LINE, MINOR]);
             expect(read(site, LINE, INDEX)).toBe(MINOR);
             expect(read(site, NEXT_LINE_DIR, INDEX)).toBe(NEXT_LINE);
             expect(existsSync(join(site, LINE, `main-${FIRST}.js`))).toBe(false);
-            expect(readdirSync(join(site, LINE)).filter((entry) => entry.startsWith(LINE_MAJOR.toString()))).toEqual([FIRST, PATCH, MINOR].sort());
-
-            for (const version of [FIRST, PATCH, MINOR]) {
-                expect(read(site, LINE, version, INDEX)).toBe(version);
-            }
+            expect(readdirSync(join(site, LINE)).sort()).toEqual([INDEX, `main-${MINOR}.js`]);
 
             const index = read(site, INDEX);
 
-            expect(index).toContain(`<a href="${LINE}/${MINOR}/">${MINOR}</a>, <a href="${LINE}/${PATCH}/">${PATCH}</a>, <a href="${LINE}/${FIRST}/">${FIRST}</a>`);
+            expect(index).not.toContain(`${LINE}/${FIRST}/`);
             expect(index.indexOf(`${NEXT_LINE_DIR}/`)).toBeLessThan(index.indexOf(`${LINE}/`));
         });
 
@@ -187,13 +180,12 @@ describe('demo site', () => {
     });
 
     describe('renderIndex', () => {
-        it('lists each line with its install command and snapshots', () => {
+        it('lists each line with its install command', () => {
             const index = renderIndex([SITE_LINE]);
 
             expect(index).toContain(`<td>${LINE_MAJOR}</td>`);
             expect(index).toContain(`<a href="${LINE}/">${FIRST}</a>`);
             expect(index).toContain(`<code>npm install angular-billboard@${LINE_MAJOR} billboard.js@${BILLBOARD_MAJOR}</code>`);
-            expect(index).toContain(`<a href="${LINE}/${FIRST}/">${FIRST}</a>`);
         });
 
         it('escapes the versions it lists', () => {
@@ -207,15 +199,15 @@ describe('demo site', () => {
 
     describe('fillTemplate', () => {
         it('escapes text values', () => {
-            expect(fillTemplate('snapshot', { line: LINE, version: UNSAFE_VERSION })).toBe(`<a href="${LINE}/${ESCAPED_VERSION}/">${ESCAPED_VERSION}</a>`);
+            expect(fillTemplate('line', { ...LINE_VALUES, version: UNSAFE_VERSION })).toContain(`<a href="${LINE}/">${ESCAPED_VERSION}</a>`);
         });
 
         it('inserts HTML values as they are', () => {
-            expect(fillTemplate('line', LINE_VALUES, { snapshots: RAW_HTML })).toContain(`<td>${RAW_HTML}</td>`);
+            expect(fillTemplate('index', {}, { rows: RAW_HTML })).toContain(RAW_HTML);
         });
 
         it('rejects a placeholder without a value', () => {
-            expect(() => fillTemplate('snapshot', { line: LINE })).toThrow('Template snapshot.html has no value for {{version}}.');
+            expect(() => fillTemplate('index', {})).toThrow('Template index.html has no value for {{rows}}.');
         });
     });
 
@@ -226,7 +218,7 @@ describe('demo site', () => {
             release(releases, NEXT_LINE);
 
             expect(main(['--releases', releases, '--site', site])).toBe(`Built the site from 3 release(s): ${NEXT_LINE_DIR}/ serves ${NEXT_LINE}, ${LINE}/ serves ${PATCH}.`);
-            expect(read(site, LINE, FIRST, INDEX)).toBe(FIRST);
+            expect(read(site, LINE, INDEX)).toBe(PATCH);
         });
 
         it('rejects an empty releases folder', () => {

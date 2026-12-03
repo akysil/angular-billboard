@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 /**
- * One major version line of the site: what `vN/` serves and every snapshot under it.
+ * One major version line of the site: the demo of its newest release, served at `vN/`.
  */
 export interface SiteLine {
     /** Angular version the served demo was built with. */
@@ -12,8 +12,6 @@ export interface SiteLine {
     billboard: string;
     /** Major version of the line. */
     major: number;
-    /** Every released version of the line, highest first. */
-    snapshots: string[];
     /** Library version served at the line folder. */
     version: string;
 }
@@ -94,8 +92,8 @@ export function readRelease(dir: string, version: string): ReleaseDemo {
 }
 
 /**
- * Builds the whole site from scratch: every release at `vN/N.x.y/`, the highest release of each major also at `vN/`,
- * and the root index listing every line.
+ * Builds the whole site from scratch: the highest release of each major at `vN/`, and the root index listing every line.
+ * Older releases of a major are left out; their demos stay attached to their GitHub Releases.
  *
  * @param releases - The released demo builds, in any order.
  * @param site - Output folder; replaced if it exists.
@@ -124,19 +122,10 @@ export function buildSite(releases: ReleaseDemo[], site: string): SiteLine[] {
     rmSync(site, { force: true, recursive: true });
     mkdirSync(site, { recursive: true });
 
-    for (const release of releases) {
-        cpSync(release.demo, join(site, `v${parseVersion(release.version)[0]}`, release.version), { recursive: true });
-    }
-
     const lines = [...latest].map(([major, { angular, billboard, demo, version }]): SiteLine => {
         cpSync(demo, join(site, `v${major}`), { recursive: true });
 
-        const snapshots = releases
-            .filter((release) => parseVersion(release.version)[0] === major)
-            .map((release) => release.version)
-            .sort((a, b) => compareVersions(b, a));
-
-        return { angular, billboard, major, snapshots, version };
+        return { angular, billboard, major, version };
     });
 
     lines.sort((a, b) => b.major - a.major);
@@ -189,12 +178,10 @@ export function main(args: string[]): string {
  * @returns The HTML of the root `index.html`.
  */
 export function renderIndex(lines: SiteLine[]): string {
-    const rows = lines.map(({ billboard, major, snapshots, version }) => {
-        const line = `v${major}`;
+    const rows = lines.map(({ billboard, major, version }) => {
         const [billboardMajor] = parseVersion(billboard);
-        const links = snapshots.map((snapshot) => fillTemplate('snapshot', { line, version: snapshot })).join(', ');
 
-        return fillTemplate('line', { billboard, billboardMajor: String(billboardMajor), line, major: String(major), version }, { snapshots: links });
+        return fillTemplate('line', { billboard, billboardMajor: String(billboardMajor), line: `v${major}`, major: String(major), version });
     });
 
     return `${fillTemplate('index', {}, { rows: rows.join('\n') })}\n`;
