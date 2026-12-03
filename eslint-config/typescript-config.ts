@@ -1,37 +1,42 @@
-// @ts-check
-import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 
 import angular from '@angular-eslint/eslint-plugin';
 import angularTemplate from '@angular-eslint/eslint-plugin-template';
-import angularTemplateParser from '@angular-eslint/template-parser';
 import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
-import jsonc from 'eslint-plugin-jsonc';
+import type { ESLint, Linter } from 'eslint';
+import { defineConfig } from 'eslint/config';
 import perfectionist from 'eslint-plugin-perfectionist';
-import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import sortDestructureKeys from 'eslint-plugin-sort-destructure-keys';
 import tsdoc from 'eslint-plugin-tsdoc';
 import tseslint from 'typescript-eslint';
 
-const sortOptions = { ignoreCase: true, order: 'asc', type: 'natural' };
+/* angular-eslint types its plugins and configs for an older ESLint API; ESLint 10 runs them unchanged. */
+const angularPlugin = angular as unknown as ESLint.Plugin;
+const angularRules = angular.configs.recommended.rules as Linter.RulesRecord;
+const inlineTemplates = angularTemplate.processors['extract-inline-html'] as Linter.Processor;
 
-export default tseslint.config(
-    { ignores: ['dist/', 'coverage/', '.angular/', 'node_modules/', 'package-lock.json'] },
+const sortOptions = { ignoreCase: true, order: 'asc', type: 'natural' } as const;
+
+export const typescriptConfig = defineConfig([
     {
-        extends: [js.configs.recommended, ...tseslint.configs.recommendedTypeChecked, ...tseslint.configs.stylisticTypeChecked],
+        extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked, tseslint.configs.stylisticTypeChecked],
         files: ['**/*.ts', '**/*.mts'],
-        languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: fileURLToPath(new URL('.', import.meta.url)) } },
+        languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: path.dirname(import.meta.dirname) } },
         plugins: {
-            '@angular-eslint': angular,
+            '@angular-eslint': angularPlugin,
             perfectionist,
             'simple-import-sort': simpleImportSort,
             'sort-destructure-keys': sortDestructureKeys,
             tsdoc,
         },
-        processor: angularTemplate.processors['extract-inline-html'],
+        processor: inlineTemplates,
         rules: {
-            ...angular.configs.recommended.rules,
+            ...angularRules,
+            /* Dropped from angular-eslint's recommended set after 17; kept so the rules stay as they were. */
+            '@angular-eslint/component-class-suffix': 'error',
+            '@angular-eslint/directive-class-suffix': 'error',
             '@typescript-eslint/explicit-function-return-type': 'error',
             '@typescript-eslint/explicit-module-boundary-types': 'error',
             '@typescript-eslint/member-ordering': [
@@ -123,16 +128,6 @@ export default tseslint.config(
         },
     },
     {
-        files: ['**/*.html'],
-        ignores: ['examples/*/src/index.html', 'projects/*/src/index.html', 'scripts/templates/*.html'],
-        languageOptions: { parser: angularTemplateParser },
-        plugins: { '@angular-eslint/template': angularTemplate },
-        rules: {
-            ...angularTemplate.configs.recommended.rules,
-            ...angularTemplate.configs.accessibility.rules,
-        },
-    },
-    {
         files: ['**/*.ts'],
         ignores: ['**/*.spec.ts'],
         rules: {
@@ -159,20 +154,4 @@ export default tseslint.config(
             ],
         },
     },
-    {
-        extends: [tseslint.configs.disableTypeChecked],
-        files: ['**/*.{js,mjs,cjs}'],
-    },
-    {
-        extends: [...jsonc.configs['flat/recommended-with-json']],
-        files: ['**/*.json'],
-        ignores: ['**/tsconfig*.json'],
-        rules: { 'jsonc/sort-keys': ['error', 'asc', { caseSensitive: false, natural: true }] },
-    },
-    {
-        extends: [...jsonc.configs['flat/recommended-with-jsonc']],
-        files: ['**/tsconfig*.json'],
-        rules: { 'jsonc/sort-keys': ['error', 'asc', { caseSensitive: false, natural: true }] },
-    },
-    prettierRecommended,
-);
+]);

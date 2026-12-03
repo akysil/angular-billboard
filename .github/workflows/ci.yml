@@ -43,7 +43,7 @@ jobs:
 
       - name: Check for JavaScript files
         run: |
-          files=$(git ls-files '*.js' '*.mjs' '*.cjs' ':!eslint.config.mjs')
+          files=$(git ls-files '*.js' '*.mjs' '*.cjs')
           if [ -n "$files" ]; then
             echo "::error::Write these in TypeScript instead: $files"
             exit 1
@@ -51,6 +51,9 @@ jobs:
 
       - name: Type-check scripts
         run: npx tsc -p scripts/tsconfig.json
+
+      - name: Type-check ESLint config
+        run: npx tsc -p eslint-config/tsconfig.json
 
       - name: Unit tests with coverage
         run: npm test

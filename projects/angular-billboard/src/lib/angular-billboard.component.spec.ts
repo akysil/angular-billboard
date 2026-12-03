@@ -93,8 +93,7 @@ describe('AngularBillboardComponent', () => {
         it('creates the chart once after render and emits it', async () => {
             await settle(fixture, zoneless);
 
-            expect(generate).toHaveBeenCalledOnce();
-            expect(generate).toHaveBeenCalledWith({ ...first, bindto: chartElement(fixture) });
+            expect(generate).toHaveBeenCalledExactlyOnceWith({ ...first, bindto: chartElement(fixture) });
             expect(host.charts).toEqual([generate.mock.results[0].value]);
         });
 

@@ -43,8 +43,7 @@ describe('ChartController', () => {
     it('creates a chart bound to the element', () => {
         const chart = controller.create(element, options);
 
-        expect(generate).toHaveBeenCalledOnce();
-        expect(generate).toHaveBeenCalledWith({ ...options, bindto: element });
+        expect(generate).toHaveBeenCalledExactlyOnceWith({ ...options, bindto: element });
         expect(controller.chart).toBe(chart);
     });
 
