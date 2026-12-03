@@ -32,11 +32,11 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Build the Angular 17 StackBlitz starter
-        working-directory: examples/stackblitz-ng17
+      - name: Build the StackBlitz starters
         run: |
-          npm install --no-package-lock
-          npm run build
+          for starter in examples/stackblitz-ng*/; do
+            (cd "$starter" && npm install --no-package-lock && npm run build)
+          done
 
       - name: Lint
         run: npm run lint

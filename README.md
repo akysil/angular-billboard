@@ -16,6 +16,7 @@ Each angular-billboard major version matches an Angular major version.
 
 | angular-billboard | Angular | billboard.js | Demo                                                        | StackBlitz                                                                                               |
 | ----------------- | ------- | ------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 18.x              | ^18.0.0 | ^4.0.0       | [v18 demo](https://akysil.github.io/angular-billboard/v18/) | [v18 starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng18) |
 | 17.x              | ^17.3.0 | ^4.0.0       | [v17 demo](https://akysil.github.io/angular-billboard/v17/) | [v17 starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng17) |
 
 ## Install
@@ -23,7 +24,7 @@ Each angular-billboard major version matches an Angular major version.
 With the Angular CLI, install the version that matches your Angular major:
 
 ```bash
-ng add angular-billboard@17
+ng add angular-billboard@18
 ```
 
 `ng add` installs angular-billboard and billboard.js, and adds the billboard.js stylesheet to your application's `styles` in `angular.json`.
@@ -31,7 +32,7 @@ ng add angular-billboard@17
 To set it up by hand instead, install both packages:
 
 ```bash
-npm install angular-billboard@17 billboard.js@4
+npm install angular-billboard@18 billboard.js@4
 ```
 
 Then add the stylesheet to the `styles` of your application's build target in `angular.json`:
@@ -42,7 +43,7 @@ Then add the stylesheet to the `styles` of your application's build target in `a
 
 ## Quick start
 
-[Open in StackBlitz](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng17) to try a bar chart. For another Angular version, use its starter from the [compatibility table](#compatibility).
+[Open in StackBlitz](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng18) to try a bar chart. For another Angular version, use its starter from the [compatibility table](#compatibility).
 
 Import `AngularBillboardComponent` into a standalone component and pass it billboard.js options:
 
