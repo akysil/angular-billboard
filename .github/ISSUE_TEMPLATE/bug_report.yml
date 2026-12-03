@@ -47,7 +47,7 @@ body:
     id: repro
     attributes:
       label: Reproduction link
-      description: Fork the [Angular 17 StackBlitz starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng17) or share a minimal repository that reproduces the issue.
+      description: Fork the StackBlitz starter for your Angular version from the [compatibility table](https://github.com/akysil/angular-billboard#compatibility) or share a minimal repository that reproduces the issue.
   - type: textarea
     id: logs
     attributes:
