@@ -11,11 +11,11 @@
 ng add angular-billboard
 ```
 
-It picks the version for your Angular, installs billboard.js and adds its stylesheet to `angular.json`. Without the CLI, run `npm install angular-billboard@<Angular major> billboard.js@4` and add `node_modules/billboard.js/dist/billboard.css` to `styles` in `angular.json`.
+It picks the version for your Angular, installs billboard.js and adds its stylesheet to `angular.json`.
+
+Without the CLI, run: `npm install angular-billboard@<Angular major> billboard.js@4` and add `node_modules/billboard.js/dist/billboard.css` to `styles` in `angular.json`.
 
 ## Versions
-
-Each major version matches Angular's.
 
 | angular-billboard | Angular | Demo                                                        | StackBlitz                                                                                               |
 | ----------------- | ------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ Each major version matches Angular's.
 
 ## Usage
 
-Import `AngularBillboardComponent` and pass it billboard.js options. Keep the chart from `chartInit` to call the [chart API](https://naver.github.io/billboard.js/release/latest/doc/Chart.html), such as `load()`:
+Import `AngularBillboardComponent` and pass it billboard.js options. Keep the chart from `chartInit` to call the [chart API](https://naver.github.io/billboard.js/release/latest/doc/Chart.html):
 
 ```ts src/app/visits-chart.component.ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -47,16 +47,11 @@ export class VisitsChartComponent {
             type: line(),
         },
     };
-
-    refresh(visits: number[]): void {
-        this.chart?.load({ columns: [['visits', ...visits]] });
-    }
 }
 ```
 
 ```html src/app/visits-chart.component.html
 <angular-billboard [options]="options" (chartInit)="chart = $event" />
-<button type="button" (click)="refresh([90, 160, 130, 210])">Refresh</button>
 ```
 
 | Member      | Kind            | Type           | Description                                                                      |
@@ -64,29 +59,8 @@ export class VisitsChartComponent {
 | `options`   | input, required | `ChartOptions` | billboard.js options. A new object creates the chart again. `bindto` is ignored. |
 | `chartInit` | output          | `Chart`        | The billboard.js chart, emitted each time one is created.                        |
 
+The chart is destroyed with the component.
+
 Option callbacks such as `data.onclick` run outside Angular's zone, so update the view from them with signals.
 
-## Server-side rendering
-
-On the server, `<angular-billboard>` renders empty and billboard.js is not called. No setup is needed.
-
-## Migrating from 0.x
-
-0.x targeted Angular 4 and billboard.js 1.x.
-
-| 0.x                                                   | 17.x and later                                           |
-| ----------------------------------------------------- | -------------------------------------------------------- |
-| `AngularBillboardModule` in an `NgModule`'s `imports` | `AngularBillboardComponent` in a component's `imports`   |
-| `AngularBillboardService.generate(options)`           | Pass the options to the component: `[options]="options"` |
-| `[chart]="chart"` with a chart from the service       | `(chartInit)="chart = $event"` gives you the chart       |
-| Stylesheet linked from a CDN or `.angular-cli.json`   | `ng add` adds it to `angular.json`                       |
-
-The selector is unchanged. For billboard.js 1.x to 4.x, see its [changelog](https://github.com/naver/billboard.js/releases).
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-[MIT](LICENSE)
+On the server, `<angular-billboard>` renders empty and billboard.js is not called, so SSR needs no setup.
