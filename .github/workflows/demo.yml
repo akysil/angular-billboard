@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 15
     steps:
       # The tags are needed to read each release's lockfile.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
