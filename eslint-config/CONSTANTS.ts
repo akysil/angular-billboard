@@ -22,7 +22,10 @@ export const CONSTANT_OUTSIDE_CONSTANTS = {
     selector: `ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > Identifier.id[name=${UPPER_SNAKE_CASE}], ExportSpecifier > Identifier.exported[name=${UPPER_SNAKE_CASE}]`,
 };
 
-export const INDEX_EXPORT_ALL_ONLY = { message: "An index.ts holds only `export * from './fileName';` lines.", selector: 'Program > :not(ExportAllDeclaration[exportKind="value"])' };
+export const INDEX_EXPORT_ALL_ONLY = {
+    message: "An index.ts holds only `export * from './fileName';` lines.",
+    selector: 'Program > :not(ExportAllDeclaration[exportKind="value"])',
+};
 
 export const INDEX_SIBLINGS_ONLY = {
     message: "An index.ts re-exports sibling files only: `export * from './fileName';`.",
