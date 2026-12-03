@@ -25,8 +25,6 @@ export default defineConfig({
         environment: 'jsdom',
         globals: true,
         include: ['projects/**/*.spec.ts'],
-        // In the default forks pool, a fork that ran a node-environment spec (ng-add) can hang loading the next jsdom spec.
-        pool: 'threads',
         setupFiles: ['test-setup.ts'],
     },
 });
