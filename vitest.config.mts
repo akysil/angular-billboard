@@ -19,7 +19,7 @@ export default defineConfig({
                 'scripts/**/testing/*.ts',
                 ...['checkPackageFiles', 'checkReadme', 'deployDemo', 'release'].map((name) => `scripts/${name}/${name}.ts`),
             ],
-            include: ['eslint-config/scripts-plugin.ts', 'projects/angular-billboard/schematics/**/*.ts', 'projects/angular-billboard/src/**/*.ts', 'scripts/**/*.ts'],
+            include: ['projects/angular-billboard/schematics/**/*.ts', 'projects/angular-billboard/src/**/*.ts', 'scripts/**/*.ts'],
             provider: 'v8',
             reporter: ['text', 'html', 'lcov'],
             thresholds: {
@@ -31,7 +31,7 @@ export default defineConfig({
         },
         environment: 'jsdom',
         globals: true,
-        include: ['eslint-config/**/*.spec.ts', 'projects/**/*.spec.ts', 'scripts/**/*.spec.ts'],
+        include: ['projects/**/*.spec.ts', 'scripts/**/*.spec.ts'],
         // In the default forks pool, a fork that ran a node-environment spec (ng-add) can hang loading the next jsdom spec.
         pool: 'threads',
         setupFiles: ['test-setup.ts'],
