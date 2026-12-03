@@ -1,2 +1,2 @@
-export * from './openFence';
-export * from './sample';
+export * from './OpenFence';
+export * from './Sample';

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createWorkspace, PEERS, writeLibrary } from '../testing';
 
 import { alignVersion } from './alignVersion';
-import { LIBRARY_DIR } from './libraryDir';
+import { LIBRARY_DIR } from './LIBRARY_DIR';
 
 const ANGULAR_MAJOR = 17;
 const LEGACY = '0.1.6';

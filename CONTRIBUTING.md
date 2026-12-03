@@ -48,7 +48,7 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
     - `utils/` for its functions and constants, `main` included, and `models/` for its interfaces and types;
     - `testing/` for helpers that several of its specs share, and any `templates/` or `fixtures/` it reads.
 - Code used by more than one script goes in `scripts/utils/` and `scripts/models/` instead.
-- Each file outside `index.ts`, entry points and specs exports one symbol and is named after it in camelCase: `parseVersion` in `parseVersion.ts`, the `ReleasePlan` type in `releasePlan.ts`, `LIBRARY_DIR` in `libraryDir.ts`. Folders are camelCase too. The rest of the repository keeps kebab-case.
+- Each file outside `index.ts`, entry points and specs exports one symbol and is named exactly after it, case included. Types, interfaces and classes are PascalCase (`ReleasePlan` in `ReleasePlan.ts`), functions are camelCase (`parseVersion` in `parseVersion.ts`), and constants are camelCase or UPPER_SNAKE_CASE (`LIBRARY_DIR` in `LIBRARY_DIR.ts`). A spec takes the name of the file it tests. Folders are camelCase. The rest of the repository keeps kebab-case.
 - Each `utils/`, `models/` and `testing/` folder has an `index.ts` that holds only `export * from './<file>';` lines. Code outside a folder imports from its `index.ts`; code inside it imports sibling files directly, so that the barrels never create import cycles.
 - Specs sit next to the file they test and import from `utils/`, `models/` and `testing/`, never from a script folder: importing it runs the script.
 - ESLint enforces the names, the single export, the content of `index.ts` files and the imports. Coverage leaves out `index.ts` files, `models/`, `testing/` and entry points.

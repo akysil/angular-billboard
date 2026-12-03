@@ -6,7 +6,7 @@ export const scriptsConfig = defineConfig([
     {
         files: ['scripts/**/*.ts'],
         plugins: { scripts: scriptsPlugin },
-        rules: { 'scripts/camel-case-path': 'error', 'scripts/no-script-import': 'error' },
+        rules: { 'scripts/no-script-import': 'error', 'scripts/path-case': 'error' },
     },
     {
         files: ['scripts/**/index.ts'],
@@ -17,6 +17,6 @@ export const scriptsConfig = defineConfig([
         files: ['scripts/**/*.ts'],
         ignores: ['scripts/**/*.spec.ts', 'scripts/**/index.ts'],
         plugins: { scripts: scriptsPlugin },
-        rules: { 'scripts/one-export': 'error' },
+        rules: { 'scripts/export-name': 'error', 'scripts/one-export': 'error' },
     },
 ]);

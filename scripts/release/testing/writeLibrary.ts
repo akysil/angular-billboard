@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { LIBRARY_DIR } from '../utils';
 
-import { PEERS } from './peers';
+import { PEERS } from './PEERS';
 
 /**
  * Writes the library package.json of a test workspace.

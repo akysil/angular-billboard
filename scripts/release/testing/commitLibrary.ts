@@ -1,4 +1,4 @@
-import { PEERS } from './peers';
+import { PEERS } from './PEERS';
 import { runGit } from './runGit';
 import { writeLibrary } from './writeLibrary';
 

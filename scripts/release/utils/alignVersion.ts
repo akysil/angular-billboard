@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { parseVersion } from '../../utils';
 
 import { angularMajor } from './angularMajor';
-import { LIBRARY_DIR } from './libraryDir';
+import { LIBRARY_DIR } from './LIBRARY_DIR';
 import { readLibrary } from './readLibrary';
 
 const PACKAGE_FILE = join(LIBRARY_DIR, 'package.json');

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { commitLibrary, createWorkspace, PEERS, runGit, writeLibrary } from '../testing';
 
-import { LIBRARY_DIR } from './libraryDir';
+import { LIBRARY_DIR } from './LIBRARY_DIR';
 import { planTag } from './planTag';
 
 const ANGULAR_MAJOR = 17;

@@ -1,2 +1,2 @@
-export * from './libraryPackage';
-export * from './releasePlan';
+export * from './LibraryPackage';
+export * from './ReleasePlan';

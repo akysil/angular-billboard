@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { checkPackageFiles } from './checkPackageFiles';
-import { PACKAGE_FILES } from './packageFiles';
+import { PACKAGE_FILES } from './PACKAGE_FILES';
 
 const PACKAGE_DIR = 'package';
 const CONTENT = 'MIT License\n';

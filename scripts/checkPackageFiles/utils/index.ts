@@ -1,2 +1,2 @@
 export * from './checkPackageFiles';
-export * from './packageFiles';
+export * from './PACKAGE_FILES';

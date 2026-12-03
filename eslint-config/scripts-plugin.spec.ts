@@ -20,14 +20,60 @@ function script(...path: string[]): string {
     return join(SCRIPTS, ...path);
 }
 
-ruleTester.run('camel-case-path', RULES['camel-case-path'], {
+ruleTester.run('path-case', RULES['path-case'], {
     invalid: [
-        { code: '', errors: [{ data: { segment: 'deploy-demo' }, messageId: 'name' }], filename: script('deploy-demo', 'deployDemo.ts') },
-        { code: '', errors: [{ data: { segment: 'Parse_version' }, messageId: 'name' }], filename: script('utils', 'Parse_version.spec.ts') },
+        { code: '', errors: [{ data: { segment: 'deploy-demo' }, messageId: 'folder' }], filename: script('deploy-demo', 'deployDemo.ts') },
+        { code: '', errors: [{ data: { segment: 'Models' }, messageId: 'folder' }], filename: script('release', 'Models', 'ReleasePlan.ts') },
+        { code: '', errors: [{ data: { file: 'Parse_version' }, messageId: 'file' }], filename: script('utils', 'Parse_version.spec.ts') },
+        { code: '', errors: [{ data: { file: 'parse-version' }, messageId: 'file' }], filename: script('utils', 'parse-version.ts') },
     ],
     valid: [
         { code: '', filename: script('deployDemo', 'utils', 'fillTemplate.ts') },
         { code: '', filename: script('utils', 'parseVersion.spec.ts') },
+        { code: '', filename: script('release', 'models', 'ReleasePlan.ts') },
+        { code: '', filename: script('release', 'utils', 'LIBRARY_DIR.ts') },
+    ],
+});
+
+ruleTester.run('export-name', RULES['export-name'], {
+    invalid: [
+        {
+            code: 'export function parseVersion(): void {}',
+            errors: [{ data: { file: 'ParseVersion', name: 'parseVersion' }, messageId: 'file' }],
+            filename: script('utils', 'ParseVersion.ts'),
+        },
+        {
+            code: 'export type ReleasePlan = string;',
+            errors: [{ data: { file: 'releasePlan', name: 'ReleasePlan' }, messageId: 'file' }],
+            filename: script('release', 'models', 'releasePlan.ts'),
+        },
+        {
+            code: 'export interface releasePlan {}',
+            errors: [{ data: { label: 'PascalCase', name: 'releasePlan' }, messageId: 'case' }],
+            filename: script('release', 'models', 'releasePlan.ts'),
+        },
+        {
+            code: 'export function ParseVersion(): void {}',
+            errors: [{ data: { label: 'camelCase', name: 'ParseVersion' }, messageId: 'case' }],
+            filename: script('utils', 'ParseVersion.ts'),
+        },
+        {
+            code: 'export const LibraryDir = 1;',
+            errors: [{ data: { label: 'camelCase or UPPER_SNAKE_CASE', name: 'LibraryDir' }, messageId: 'case' }],
+            filename: script('release', 'utils', 'LibraryDir.ts'),
+        },
+        { code: 'const a = 1;\nexport { a as b };', errors: [{ data: { file: 'a', name: 'b' }, messageId: 'file' }], filename: script('utils', 'a.ts') },
+    ],
+    valid: [
+        { code: 'export function parseVersion(): void {}', filename: script('utils', 'parseVersion.ts') },
+        { code: 'export type Version = [number];', filename: script('models', 'Version.ts') },
+        { code: 'export class Plan {}\nexport default 1;', filename: script('utils', 'Plan.ts') },
+        { code: 'export enum Kind { A }', filename: script('models', 'Kind.ts') },
+        { code: "export const LIBRARY_DIR = 'x';", filename: script('release', 'utils', 'LIBRARY_DIR.ts') },
+        { code: 'export const peers = {};', filename: script('release', 'testing', 'peers.ts') },
+        { code: 'const a = 1;\nexport { a };', filename: script('utils', 'a.ts') },
+        { code: 'export const a = 1, b = 2;', filename: script('utils', 'a.ts') },
+        { code: "import { main } from './utils';\nmain();", filename: script('release', 'release.ts') },
     ],
 });
 
@@ -54,7 +100,7 @@ ruleTester.run('barrel', RULES['barrel'], {
     ],
     valid: [
         { code: "export * from './compareVersions';\nexport * from './parseVersion';", filename: script('utils', 'index.ts') },
-        { code: "export * from './releasePlan';", filename: script('release', 'models', 'index.ts') },
+        { code: "export * from './ReleasePlan';", filename: script('release', 'models', 'index.ts') },
         { code: "export * from './release';", filename: script('release', 'index.ts') },
     ],
 });

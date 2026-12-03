@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import type { LibraryPackage } from '../models';
 
-import { LIBRARY_DIR } from './libraryDir';
+import { LIBRARY_DIR } from './LIBRARY_DIR';
 
 /**
  * Reads the library's package.json.
