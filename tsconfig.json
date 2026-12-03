@@ -23,6 +23,7 @@
         "paths": {
             "angular-billboard": ["./dist/angular-billboard"]
         },
+        "resolveJsonModule": true,
         "skipLibCheck": true,
         "sourceMap": true,
         "strict": true,
