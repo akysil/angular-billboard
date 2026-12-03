@@ -11,9 +11,15 @@ export default defineConfig({
     },
     test: {
         coverage: {
-            // These entry scripts only forward to package-files.ts, readme-samples.ts, demo-site.ts and release-line.ts. CI runs the check-* scripts, and the specs run the other two in a child process, which coverage cannot see.
-            exclude: ['**/*.spec.ts', 'scripts/check-package-files.ts', 'scripts/check-readme.ts', 'scripts/deploy-demo.ts', 'scripts/release.ts'],
-            include: ['projects/angular-billboard/schematics/**/*.ts', 'projects/angular-billboard/src/**/*.ts', 'scripts/**/*.ts'],
+            // In scripts/, index.ts files only re-export, models/ only declare types, and testing/ helps the specs. A script's <name>.ts only runs its main: CI runs the check* scripts, and the specs run the other two in a child process, which coverage cannot see.
+            exclude: [
+                '**/*.spec.ts',
+                'scripts/**/index.ts',
+                'scripts/**/models/*.ts',
+                'scripts/**/testing/*.ts',
+                ...['checkPackageFiles', 'checkReadme', 'deployDemo', 'release'].map((name) => `scripts/${name}/${name}.ts`),
+            ],
+            include: ['eslint-config/scripts-plugin.ts', 'projects/angular-billboard/schematics/**/*.ts', 'projects/angular-billboard/src/**/*.ts', 'scripts/**/*.ts'],
             provider: 'v8',
             reporter: ['text', 'html', 'lcov'],
             thresholds: {
@@ -25,7 +31,9 @@ export default defineConfig({
         },
         environment: 'jsdom',
         globals: true,
-        include: ['projects/**/*.spec.ts', 'scripts/**/*.spec.ts'],
+        include: ['eslint-config/**/*.spec.ts', 'projects/**/*.spec.ts', 'scripts/**/*.spec.ts'],
+        // In the default forks pool, a fork that ran a node-environment spec (ng-add) can hang loading the next jsdom spec.
+        pool: 'threads',
         setupFiles: ['test-setup.ts'],
     },
 });

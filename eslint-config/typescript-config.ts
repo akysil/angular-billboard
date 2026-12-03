@@ -134,7 +134,7 @@ export const typescriptConfig = defineConfig([
             'no-restricted-syntax': [
                 'error',
                 {
-                    message: 'Keep HTML in a standalone .html file (templateUrl, or scripts/templates/ for scripts).',
+                    message: 'Keep HTML in a standalone .html file (templateUrl, or a templates/ folder for scripts).',
                     selector: 'Literal[value=/(?<![\\w])<(!doctype|[a-z][\\w-]*[\\s>])/i], TemplateElement[value.raw=/(?<![\\w])<(!doctype|[a-z][\\w-]*[\\s>])/i]',
                 },
             ],

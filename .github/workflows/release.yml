@@ -52,9 +52,9 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            plan=$(npx tsx scripts/release.ts plan-tag "$GITHUB_REF_NAME" "$TAG")
+            plan=$(npx tsx scripts/release plan-tag "$GITHUB_REF_NAME" "$TAG")
           else
-            plan=$(npx tsx scripts/release.ts plan "$GITHUB_REF_NAME")
+            plan=$(npx tsx scripts/release plan "$GITHUB_REF_NAME")
           fi
           echo "$plan"
           echo "$plan" >> "$GITHUB_OUTPUT"
@@ -150,7 +150,7 @@ jobs:
         run: |
           tags=$(npm view angular-billboard dist-tags --json)
           current=$(jq --raw-output --arg tag "$DIST_TAG" '.[$tag] // "none"' <<< "$tags")
-          npx tsx scripts/release.ts check-dist-tag "$VERSION" "$current"
+          npx tsx scripts/release check-dist-tag "$VERSION" "$current"
 
       - name: Build library
         if: steps.npm.outputs.published != 'true'

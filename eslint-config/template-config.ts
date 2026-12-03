@@ -10,7 +10,7 @@ const rules = { ...angularTemplate.configs.recommended.rules, ...angularTemplate
 export const templateConfig = defineConfig([
     {
         files: ['**/*.html'],
-        ignores: ['examples/*/src/index.html', 'projects/*/src/index.html', 'scripts/templates/*.html'],
+        ignores: ['examples/*/src/index.html', 'projects/*/src/index.html', 'scripts/*/templates/*.html'],
         languageOptions: { parser: angularTemplateParser },
         plugins: { '@angular-eslint/template': plugin },
         rules,

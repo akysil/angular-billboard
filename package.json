@@ -58,12 +58,12 @@
     "scripts": {
         "build": "ng build angular-billboard && tsc -p projects/angular-billboard/tsconfig.schematics.json",
         "build:demo": "ng build demo",
-        "check:package": "publint dist/angular-billboard && attw --pack dist/angular-billboard --profile esm-only --ignore-rules false-cjs && tsx scripts/check-package-files.ts",
-        "check:readme": "tsx scripts/check-readme.ts",
+        "check:package": "publint dist/angular-billboard && attw --pack dist/angular-billboard --profile esm-only --ignore-rules false-cjs && tsx scripts/checkPackageFiles",
+        "check:readme": "tsx scripts/checkReadme",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "ng": "ng",
-        "release:version": "changeset version && tsx scripts/release.ts align && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
+        "release:version": "changeset version && tsx scripts/release align && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
         "start": "ng serve demo",
         "test": "vitest run --coverage",
         "test:watch": "vitest --coverage"

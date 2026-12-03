@@ -36,9 +36,22 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 ## Conventions
 
 - Start every `ts` and `html` code block in `README.md` with a file path that has the matching extension, like `` ```ts src/app/chart.component.ts ``, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
-- Write scripts in TypeScript (`scripts/*.ts`, run with `npx tsx`). CI fails on any `.js`, `.mjs` or `.cjs` file.
-- Keep HTML in standalone `.html` files: component templates in `templateUrl` files, and script output in `scripts/templates/` with `{{name}}` placeholders. ESLint flags HTML tags inside strings in non-test TypeScript files.
+- Write scripts in TypeScript, laid out as below and run with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
+- Keep HTML in standalone `.html` files: component templates in `templateUrl` files, and script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML tags inside strings in non-test TypeScript files.
 - In tests, put shared values (versions, names, paths, inputs) in constants and build expectations from them instead of repeating literals. Constants, helper functions and test components go at the top level of the spec file, outside `describe`. Only `let` variables that hooks such as `beforeEach` assign go inside `describe`. Add a helper only when it does real work, not to format a one-line string. ESLint flags a `const`, function or class declared directly inside a `describe`.
+
+### Scripts
+
+- A script with no helpers is a single file, `scripts/<name>.ts`. A script that needs more files is a folder, `scripts/<name>/`, with:
+    - `<name>.ts`, a thin entry point that calls `main` and sets the exit code;
+    - `index.ts`, which holds only `export * from './<name>';`, so that `tsx scripts/<name>` runs the script in either form;
+    - `utils/` for its functions and constants, `main` included, and `models/` for its interfaces and types;
+    - `testing/` for helpers that several of its specs share, and any `templates/` or `fixtures/` it reads.
+- Code used by more than one script goes in `scripts/utils/` and `scripts/models/` instead.
+- Each file outside `index.ts`, entry points and specs exports one symbol and is named after it in camelCase: `parseVersion` in `parseVersion.ts`, the `ReleasePlan` type in `releasePlan.ts`, `LIBRARY_DIR` in `libraryDir.ts`. Folders are camelCase too. The rest of the repository keeps kebab-case.
+- Each `utils/`, `models/` and `testing/` folder has an `index.ts` that holds only `export * from './<file>';` lines. Code outside a folder imports from its `index.ts`; code inside it imports sibling files directly, so that the barrels never create import cycles.
+- Specs sit next to the file they test and import from `utils/`, `models/` and `testing/`, never from a script folder: importing it runs the script.
+- ESLint enforces the names, the single export, the content of `index.ts` files and the imports. Coverage leaves out `index.ts` files, `models/`, `testing/` and entry points.
 
 ## Reporting bugs
 
