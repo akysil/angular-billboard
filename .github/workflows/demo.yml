@@ -64,7 +64,7 @@ jobs:
           done 3< "${RUNNER_TEMP}/tags"
 
       - name: Build site
-        run: npx tsx scripts/deploy-demo.ts --releases "${RUNNER_TEMP}/releases" --site site
+        run: npx tsx scripts/deployDemo --releases "${RUNNER_TEMP}/releases" --site site
 
       - uses: actions/upload-pages-artifact@v3
         with:
