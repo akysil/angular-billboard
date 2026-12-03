@@ -1,11 +1,10 @@
 import { defineConfig } from 'eslint/config';
 import checkFile from 'eslint-plugin-check-file';
 
-import { NO_INLINE_HTML } from './CONSTANTS';
+import { CONSTANT_OUTSIDE_CONSTANTS, INDEX_EXPORT_ALL_ONLY, INDEX_SIBLINGS_ONLY, NO_INLINE_HTML, NO_SCRIPT_FOLDER_IMPORT, ONE_EXPORT } from './CONSTANTS';
 
 /** The folders that follow the Scripts and ESLint config conventions in CONTRIBUTING.md. */
 const FOLDERS = ['scripts', 'eslint-config'];
-const EXPORT = ':matches(ExportNamedDeclaration, ExportDefaultDeclaration, ExportAllDeclaration)';
 
 /** Lints the conventions that stock rules can check; CONTRIBUTING.md lists the rest, which review checks. */
 export const conventionsConfig = defineConfig([
@@ -24,9 +23,7 @@ export const conventionsConfig = defineConfig([
             'no-restricted-imports': [
                 'error',
                 {
-                    patterns: [
-                        { message: 'Import from utils/ or models/, not from a script folder: importing it runs the script.', regex: '^\\.\\.(/\\.\\.)*(/index(\\.ts)?)?$' },
-                    ],
+                    patterns: [NO_SCRIPT_FOLDER_IMPORT],
                 },
             ],
         },
@@ -34,15 +31,7 @@ export const conventionsConfig = defineConfig([
     {
         files: FOLDERS.map((folder) => `${folder}/**/index.ts`),
         rules: {
-            'no-restricted-syntax': [
-                'error',
-                NO_INLINE_HTML,
-                { message: "An index.ts holds only `export * from './fileName';` lines.", selector: 'Program > :not(ExportAllDeclaration)' },
-                {
-                    message: "An index.ts re-exports sibling files only: `export * from './fileName';`.",
-                    selector: 'ExportAllDeclaration[source.value!=/^\\.\\/[^/]+$/], ExportAllDeclaration[exported!=null]',
-                },
-            ],
+            'no-restricted-syntax': ['error', NO_INLINE_HTML, INDEX_EXPORT_ALL_ONLY, INDEX_SIBLINGS_ONLY],
         },
     },
     {
@@ -50,18 +39,7 @@ export const conventionsConfig = defineConfig([
         // CONSTANTS.ts holds every exported constant of its folder.
         ignores: ['**/*.d.ts', '**/*.spec.ts', '**/index.ts', '**/CONSTANTS.ts'],
         rules: {
-            'no-restricted-syntax': [
-                'error',
-                NO_INLINE_HTML,
-                {
-                    message: 'Export one symbol per file.',
-                    selector: `Program > ${EXPORT} ~ ${EXPORT}, ExportNamedDeclaration > VariableDeclaration > VariableDeclarator:nth-child(2), ExportNamedDeclaration > ExportSpecifier:nth-child(2)`,
-                },
-                {
-                    message: "An exported UPPER_SNAKE_CASE constant goes in the folder's CONSTANTS.ts.",
-                    selector: 'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > Identifier.id[name=/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/]',
-                },
-            ],
+            'no-restricted-syntax': ['error', NO_INLINE_HTML, ONE_EXPORT, CONSTANT_OUTSIDE_CONSTANTS],
         },
     },
 ]);

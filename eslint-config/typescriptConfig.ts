@@ -12,7 +12,7 @@ import sortDestructureKeys from 'eslint-plugin-sort-destructure-keys';
 import tsdoc from 'eslint-plugin-tsdoc';
 import tseslint from 'typescript-eslint';
 
-import { NO_INLINE_HTML } from './CONSTANTS';
+import { NO_CONST_IN_DESCRIBE, NO_INLINE_HTML } from './CONSTANTS';
 
 /* angular-eslint types its plugins and configs for an older ESLint API; ESLint 10 runs them unchanged. */
 const angularPlugin = angular as unknown as ESLint.Plugin;
@@ -140,14 +140,7 @@ export const typescriptConfig = defineConfig([
         extends: [vitest.configs.recommended],
         files: ['**/*.spec.ts'],
         rules: {
-            'no-restricted-syntax': [
-                'error',
-                {
-                    message: 'Declare constants, functions and classes at the top level of the spec file; only `let` variables belong inside describe.',
-                    selector:
-                        ':matches(CallExpression[callee.name="describe"], CallExpression[callee.object.name="describe"], CallExpression[callee.callee.object.name="describe"]) > :function > BlockStatement > :matches(VariableDeclaration[kind="const"], FunctionDeclaration, ClassDeclaration)',
-                },
-            ],
+            'no-restricted-syntax': ['error', NO_CONST_IN_DESCRIBE],
         },
     },
 ]);
