@@ -43,7 +43,7 @@ jobs:
 
       - name: Check for JavaScript files
         run: |
-          files=$(git ls-files '*.js' '*.mjs' '*.cjs' ':!eslint.config.mjs')
+          files=$(git ls-files '*.js' '*.mjs' '*.cjs')
           if [ -n "$files" ]; then
             echo "::error::Write these in TypeScript instead: $files"
             exit 1
