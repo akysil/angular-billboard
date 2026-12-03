@@ -2,14 +2,7 @@ const MAIN_BRANCH = 'main';
 const LATEST_TAG = 'latest';
 const LINE_BRANCH_PATTERN = /^v(\d+)\.x$/;
 
-/**
- * Picks the npm dist-tag for releases from a branch: `latest` on `main`, which holds the newest line,
- * and `ngN` on the `vN.x` maintenance branch of an older line, so that it never takes over `latest`.
- *
- * @param branch - The branch the release workflow runs on.
- * @param angular - The Angular major version of the line on that branch.
- * @returns The dist-tag.
- */
+/** `ngN` keeps an older line's `vN.x` branch from taking over `latest`. */
 export function distTag(branch: string, angular: number): string {
     if (branch === MAIN_BRANCH) {
         return LATEST_TAG;

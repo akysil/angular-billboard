@@ -4,9 +4,7 @@ import { provideRouter, withComponentInputBinding, withHashLocation } from '@ang
 
 import { routes } from './app.routes';
 
-/**
- * Providers of the demo application. Hash URLs keep every page reachable on static hosting.
- */
+/** Hash URLs keep every page reachable on static hosting. */
 export const appConfig: ApplicationConfig = {
     providers: [provideHttpClient(withFetch()), provideRouter(routes, withComponentInputBinding(), withHashLocation())],
 };

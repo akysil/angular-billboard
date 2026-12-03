@@ -1,11 +1,6 @@
 import type { ReleasePlan } from '../models';
 
-/**
- * Formats a plan as `key=value` lines for `$GITHUB_OUTPUT`.
- *
- * @param plan - The plan to format.
- * @returns One line per field, `mode` first.
- */
+/** `key=value` lines for `$GITHUB_OUTPUT`. */
 export function formatPlan(plan: ReleasePlan): string {
     const { mode, ...fields } = plan;
 

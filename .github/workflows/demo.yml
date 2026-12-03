@@ -1,6 +1,5 @@
 name: Deploy demo
 
-# Rebuilds the whole demo site from the demo zip of every GitHub Release and deploys it to GitHub Pages.
 on:
   workflow_call:
   workflow_dispatch:

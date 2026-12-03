@@ -13,15 +13,7 @@ import { tagExists } from './tagExists';
 const GIT_LIBRARY_DIR = posix.join('projects', 'angular-billboard');
 const GIT_PACKAGE_FILE = posix.join(GIT_LIBRARY_DIR, 'package.json');
 
-/**
- * Plans the manual publish of a version that is already tagged, for example one tagged before the workflow published to npm.
- * The tag must be on the branch and belong to the line the branch holds, so that an older line never takes over `latest`.
- *
- * @param root - The workspace root, a full git checkout of the branch with its tags.
- * @param branch - The branch the manual run is on, `main` or `vN.x`.
- * @param tag - The existing git tag to publish, `vN.x.y`.
- * @returns The plan.
- */
+/** For a version tagged before the workflow published it. The tag must belong to the branch's line, so an older line never takes `latest`. */
 export function planTag(root: string, branch: string, tag: string): ReleasePlan {
     const angular = angularMajor(root);
     const npmTag = distTag(branch, angular);
@@ -45,7 +37,7 @@ export function planTag(root: string, branch: string, tag: string): ReleasePlan 
         throw new Error(`Version ${version} does not belong to the Angular ${angular} line on branch ${branch}.`);
     }
 
-    // The run builds its own commit, so that the provenance names the commit that built the package: the library must not have changed since the tag.
+    // Provenance names the commit this run builds, so the library must be unchanged since the tag.
     if (spawnSync('git', ['diff', '--quiet', tag, 'HEAD', '--', GIT_LIBRARY_DIR], { cwd: root }).status !== 0) {
         throw new Error(`The library changed on branch ${branch} since ${tag}.`);
     }

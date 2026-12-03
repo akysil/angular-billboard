@@ -3,7 +3,7 @@ import angularTemplateParser from '@angular-eslint/template-parser';
 import type { ESLint, Linter } from 'eslint';
 import { defineConfig } from 'eslint/config';
 
-/* angular-eslint types its plugin and configs for an older ESLint API; ESLint 10 runs them unchanged. */
+/* angular-eslint is typed for an older ESLint API; ESLint 10 runs it unchanged. */
 const plugin = angularTemplate as unknown as ESLint.Plugin;
 const rules = { ...angularTemplate.configs.recommended.rules, ...angularTemplate.configs.accessibility.rules } as Linter.RulesRecord;
 

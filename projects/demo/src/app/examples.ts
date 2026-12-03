@@ -1,28 +1,18 @@
 import type { Type } from '@angular/core';
 
-/**
- * One page of the demo gallery.
- */
 export interface Example {
-    /** One sentence on what the example shows. */
     description: string;
-    /** Source files shown on the page, relative to `examples/`. */
+    /** Relative to `examples/`. */
     files: string[];
-    /** Loads the component that renders the example. */
     load: () => Promise<Type<unknown>>;
-    /** Route path of the page. */
     path: string;
-    /** Page title and navigation label. */
     title: string;
-    /** The matching billboard.js example or documentation. */
     upstream: string;
 }
 
 const BILLBOARD_DEMO = 'https://naver.github.io/billboard.js/demo/';
 
-/**
- * Every example, in navigation order.
- */
+/** In navigation order. */
 export const EXAMPLES: Example[] = [
     {
         description: 'A line chart with two series.',

@@ -32,6 +32,7 @@
         "billboard.js": "^4.1.5",
         "eslint": "^10.16.0",
         "eslint-config-prettier": "^10.1.9",
+        "eslint-plugin-check-file": "^3.3.2",
         "eslint-plugin-jsonc": "^3.4.2",
         "eslint-plugin-perfectionist": "^5.14.0",
         "eslint-plugin-prettier": "^5.5.7",

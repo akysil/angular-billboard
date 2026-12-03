@@ -6,7 +6,6 @@ import { samplePath } from './samplePath';
 
 /** A fence line: indentation, the fence itself, and the info string. */
 const FENCE_PATTERN = /^( *)(`{3,}|~{3,})(.*)$/;
-/** Fence languages that are compiled, with the file extension their path must have. */
 const COMPILED_LANGUAGES = new Map<string, 'html' | 'ts'>([
     ['html', 'html'],
     ['ts', 'ts'],
@@ -14,16 +13,8 @@ const COMPILED_LANGUAGES = new Map<string, 'html' | 'ts'>([
 ]);
 
 /**
- * Extracts the TypeScript and HTML samples of a Markdown file.
- *
- * @remarks
  * Fences in other languages are skipped. A `ts`, `typescript` or `html` fence must name exactly one file after its language, with the
- * matching `.ts` or `.html` extension, and every HTML sample must be the `templateUrl` of a TypeScript sample, so that the compiler checks it.
- *
- * @param markdown - The Markdown source.
- * @returns The samples, in order.
- * @throws Error when a sample breaks one of the rules above, has a path outside the sample project or the same path as another sample, or
- * when a compiled fence is not closed.
+ * matching `.ts` or `.html` extension, inside the sample project and unique.
  */
 export function extractSamples(markdown: string): Sample[] {
     const samples: Sample[] = [];

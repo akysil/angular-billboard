@@ -51,7 +51,6 @@ function fake(chart: Chart | undefined): FakeChart {
     return chart as unknown as FakeChart;
 }
 
-/** Runs change detection and effects like an application would, then waits until the fixture is stable. */
 async function settle(fixture: ComponentFixture<unknown>, zoneless: boolean): Promise<void> {
     if (!zoneless) {
         // Change detection runs inside the Angular zone, as it does in an application.

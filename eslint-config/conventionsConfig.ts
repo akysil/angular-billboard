@@ -1,32 +1,42 @@
 import { defineConfig } from 'eslint/config';
+import checkFile from 'eslint-plugin-check-file';
 
-import { conventionsPlugin } from './conventionsPlugin';
+import { CONSTANT_OUTSIDE_CONSTANTS, INDEX_EXPORT_ALL_ONLY, INDEX_SIBLINGS_ONLY, NO_INLINE_HTML, NO_SCRIPT_FOLDER_IMPORT, ONE_EXPORT } from './CONSTANTS';
 
-const FOLDERS = ['scripts', 'eslint-config'];
+const CONVENTION_FOLDERS = ['scripts', 'eslint-config'];
 
 export const conventionsConfig = defineConfig([
     {
-        files: FOLDERS.map((folder) => `${folder}/**/*.ts`),
+        files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/*.ts`),
         ignores: ['**/*.d.ts'],
-        plugins: { conventions: conventionsPlugin },
-        rules: { 'conventions/path-case': 'error' },
+        plugins: { 'check-file': checkFile },
+        rules: {
+            'check-file/filename-naming-convention': ['error', { '**/*.ts': '[a-zA-Z]*([a-zA-Z0-9])' }, { ignoreMiddleExtensions: true }],
+            'check-file/folder-naming-convention': ['error', { 'eslint-config/**/': 'CAMEL_CASE', 'scripts/**/': 'CAMEL_CASE' }],
+        },
     },
     {
-        // Only scripts run on import; eslint-config imports its plugin folder.
         files: ['scripts/**/*.ts'],
-        plugins: { conventions: conventionsPlugin },
-        rules: { 'conventions/no-script-import': 'error' },
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [NO_SCRIPT_FOLDER_IMPORT],
+                },
+            ],
+        },
     },
     {
-        files: FOLDERS.map((folder) => `${folder}/**/index.ts`),
-        plugins: { conventions: conventionsPlugin },
-        rules: { 'conventions/barrel': 'error' },
+        files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/index.ts`),
+        rules: {
+            'no-restricted-syntax': ['error', NO_INLINE_HTML, INDEX_EXPORT_ALL_ONLY, INDEX_SIBLINGS_ONLY],
+        },
     },
     {
-        files: FOLDERS.map((folder) => `${folder}/**/*.ts`),
-        // CONSTANTS.ts holds every exported constant of its folder.
+        files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/*.ts`),
         ignores: ['**/*.d.ts', '**/*.spec.ts', '**/index.ts', '**/CONSTANTS.ts'],
-        plugins: { conventions: conventionsPlugin },
-        rules: { 'conventions/export-name': 'error', 'conventions/one-export': 'error' },
+        rules: {
+            'no-restricted-syntax': ['error', NO_INLINE_HTML, ONE_EXPORT, CONSTANT_OUTSIDE_CONSTANTS],
+        },
     },
 ]);

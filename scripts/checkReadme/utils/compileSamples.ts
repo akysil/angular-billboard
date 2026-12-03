@@ -6,15 +6,7 @@ import { extractSamples } from './extractSamples';
 
 const NGC = resolve('node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js');
 
-/**
- * Writes the samples of a Markdown file to a project and compiles it with the Angular compiler, templates included.
- *
- * @param markdownFile - The Markdown file, such as `README.md`.
- * @param projectDir - Where to write the sample project. It is emptied first and must be inside the workspace, so that packages resolve.
- * @param tsconfig - The tsconfig the sample project extends.
- * @returns A summary of what compiled.
- * @throws Error with the compiler output when the compiler can't run or a sample does not compile.
- */
+/** `projectDir` is emptied first and must be inside the workspace, so that packages resolve. */
 export function compileSamples(markdownFile: string, projectDir: string, tsconfig: string = resolve('tsconfig.json')): string {
     const samples = extractSamples(readFileSync(markdownFile, 'utf8'));
 

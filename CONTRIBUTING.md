@@ -35,23 +35,28 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 
 ## Conventions
 
-- Start every `ts` and `html` code block in `README.md` with a file path that has the matching extension, like `` ```ts src/app/chart.component.ts ``, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
+- Names and types explain the code; comment only what they can't, usually why.
+- Start every `ts` and `html` code block in `README.md` with a file path of the matching extension, like `` ```ts src/app/chart.component.ts ``, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
 - Write scripts in TypeScript, laid out as below and run with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
-- Keep HTML in standalone `.html` files: component templates in `templateUrl` files, and script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML tags inside strings in non-test TypeScript files.
-- In tests, put shared values (versions, names, paths, inputs) in constants and build expectations from them instead of repeating literals. Constants, helper functions and test components go at the top level of the spec file, outside `describe`. Only `let` variables that hooks such as `beforeEach` assign go inside `describe`. Add a helper only when it does real work, not to format a one-line string. ESLint flags a `const`, function or class declared directly inside a `describe`.
+- Keep HTML in `.html` files: component templates in `templateUrl` files, script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML in strings outside tests.
+- In tests, put shared values (versions, names, paths, inputs) in constants and build expectations from them. Constants, helpers and test components go at the spec file's top level; only `let` variables that hooks assign go inside `describe`, which ESLint checks. Add a helper only when it does real work.
 
 ### Scripts and ESLint config
 
-- A script with no helpers is a single file, `scripts/<name>.ts`. A script that needs more files is a folder, `scripts/<name>/`, with:
-    - `<name>.ts`, a thin entry point that calls `main` and sets the exit code;
-    - `index.ts`, which holds only `export * from './<name>';`, so that `tsx scripts/<name>` runs the script in either form;
-    - `CONSTANTS.ts` for its exported constants, `utils/` for its functions, `main` included, `models/` for its interfaces and types, and any `templates/` it reads.
-- Code used by more than one script goes in `scripts/CONSTANTS.ts`, `scripts/utils/` and `scripts/models/` instead.
-- Each file outside `index.ts`, `CONSTANTS.ts` and entry points exports one symbol and is named exactly after it, case included. Types, interfaces and classes are PascalCase (`ReleasePlan` in `ReleasePlan.ts`), and functions are camelCase (`parseVersion` in `parseVersion.ts`). Exported UPPER_SNAKE_CASE constants all go in the folder's `CONSTANTS.ts` (`LIBRARY_DIR` in `scripts/release/CONSTANTS.ts`); a constant used by one file stays unexported in it. Folders are camelCase.
-- Each `utils/` and `models/` folder has an `index.ts` that holds only `export * from './<file>';` lines. Code outside a folder imports from its `index.ts`; code inside it imports sibling files directly, so that the barrels never create import cycles.
-- `eslint-config/` follows the same layout: each config in its own file named after it, and the local lint plugin in `eslint-config/conventionsPlugin/` with its rules in `utils/` and its constants in `CONSTANTS.ts`. The rest of the repository keeps kebab-case.
-- No code imports a script folder: importing it runs the script.
-- ESLint enforces the names, the single export, the content of `index.ts` files and the imports. `scripts/` and `eslint-config/` have no unit tests; CI lints and type-checks them, and runs the `check*` scripts.
+These rules cover `scripts/` and `eslint-config/`; the rest of the repository keeps kebab-case. `npm run lint` enforces those marked *(lint)*; review checks the rest.
+
+- A script with no helpers is one file, `scripts/<name>.ts`. Otherwise it is a folder, `scripts/<name>/`, with:
+    - `<name>.ts`, an entry point that calls `main` and sets the exit code;
+    - `index.ts`, holding only `export * from './<name>';`, so `tsx scripts/<name>` runs either form;
+    - `CONSTANTS.ts`, `utils/` for functions (`main` included), `models/` for types, and any `templates/`.
+- Code shared by scripts goes in `scripts/CONSTANTS.ts`, `scripts/utils/` and `scripts/models/`.
+- `eslint-config/` follows the same layout. Its `CONSTANTS.ts` holds every custom `no-restricted-syntax` and `no-restricted-imports` entry.
+- Folders are camelCase; file names are letters and digits *(lint)*.
+- Every file but `index.ts`, `CONSTANTS.ts` and entry points exports one symbol *(lint)*, named exactly like its file: `ReleasePlan.ts`, `parseVersion.ts`.
+- Exported UPPER_SNAKE_CASE constants live only in `CONSTANTS.ts` *(lint)*; a constant one file uses stays unexported there.
+- An `index.ts` holds only `export * from './<file>';` lines *(lint)*. Code outside a folder imports its `index.ts`; code inside imports siblings directly, so barrels never form cycles.
+- Never import a script folder: it runs the script *(lint for the script's own folder)*.
+- There are no unit tests here; CI lints, type-checks and runs the `check*` scripts.
 
 ## Reporting bugs
 
