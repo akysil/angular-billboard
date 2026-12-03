@@ -1,12 +1,5 @@
 import ts from 'typescript';
 
-/**
- * Finds the string `templateUrl` of each `@Component({ ... })` class decorator.
- *
- * @param code - The TypeScript source.
- * @param fileName - The file name of the source.
- * @returns The template URLs, as written.
- */
 export function componentTemplateUrls(code: string, fileName: string): string[] {
     const source = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest);
 

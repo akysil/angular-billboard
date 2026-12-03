@@ -5,13 +5,7 @@ import { parseArgs } from 'node:util';
 import { buildSite } from './buildSite';
 import { readRelease } from './readRelease';
 
-/**
- * Command line entry: `tsx scripts/deployDemo --releases <dir> --site <dir>`.
- * Each subfolder of `--releases` is one release, named after its version, as {@link readRelease} expects.
- *
- * @param args - The command line arguments, without the node and script paths.
- * @returns A summary of the built site.
- */
+/** `tsx scripts/deployDemo --releases <dir> --site <dir>`, where each subfolder of `--releases` is one release named after its version. */
 export function main(args: string[]): string {
     const { values } = parseArgs({
         args,

@@ -1,13 +1,6 @@
 import { posix } from 'node:path';
 
-/**
- * Validates the file path of a compiled fence and records it.
- *
- * @param words - The words of the info string after the language.
- * @param fenceInfo - The fence's extension, fence, language and location, for the error messages.
- * @param paths - The normalized paths of the samples so far; the new path is added.
- * @returns The normalized path.
- */
+/** Validates the path of a compiled fence and adds it to `paths`. */
 export function samplePath(
     [path, ...extra]: string[],
     { compiled, fence, language, where }: { compiled: string; fence: string; language: string; where: string },

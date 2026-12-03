@@ -3,17 +3,7 @@ import { join } from 'node:path';
 
 import { PACKAGE_FILES } from '../CONSTANTS';
 
-/**
- * Checks that a built package contains the repository's README and license, with the same content.
- *
- * @remarks
- * npm always packs a package's README and LICENSE, so a file found here is in the tarball.
- *
- * @param packageDir - The built package, such as `dist/angular-billboard`.
- * @param sourceDir - The directory with the original files.
- * @returns A summary of what was checked.
- * @throws Error naming every file that is missing or differs from its original.
- */
+/** npm always packs a package's README and LICENSE, so checking the built folder checks the tarball. */
 export function checkPackageFiles(packageDir: string, sourceDir = '.'): string {
     const problems = PACKAGE_FILES.flatMap((file) => {
         const packaged = join(packageDir, file);

@@ -13,12 +13,8 @@ const CHANGESET_DIR = '.changeset';
 const CHANGESET_README = 'README.md';
 
 /**
- * Decides what the release workflow does: open the version pull request while changesets are pending,
- * otherwise release the library version unless it is already tagged or does not belong to this line.
- *
- * @param root - The workspace root, a git checkout with its tags.
- * @param branch - The branch the release workflow runs on, `main` or `vN.x`.
- * @returns The plan.
+ * Opens the version pull request while changesets are pending, otherwise releases the library version unless it is already tagged
+ * or does not belong to this line.
  */
 export function planRelease(root: string, branch: string): ReleasePlan {
     const angular = angularMajor(root);

@@ -14,13 +14,8 @@ const GIT_LIBRARY_DIR = posix.join('projects', 'angular-billboard');
 const GIT_PACKAGE_FILE = posix.join(GIT_LIBRARY_DIR, 'package.json');
 
 /**
- * Plans the manual publish of a version that is already tagged, for example one tagged before the workflow published to npm.
- * The tag must be on the branch and belong to the line the branch holds, so that an older line never takes over `latest`.
- *
- * @param root - The workspace root, a full git checkout of the branch with its tags.
- * @param branch - The branch the manual run is on, `main` or `vN.x`.
- * @param tag - The existing git tag to publish, `vN.x.y`.
- * @returns The plan.
+ * For a version tagged before the workflow published it to npm. The tag must be on the branch and belong to the line the branch holds,
+ * so that an older line never takes over `latest`.
  */
 export function planTag(root: string, branch: string, tag: string): ReleasePlan {
     const angular = angularMajor(root);

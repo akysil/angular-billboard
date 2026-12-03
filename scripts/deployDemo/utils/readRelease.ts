@@ -9,14 +9,7 @@ import { lockedVersion } from './lockedVersion';
 const DEMO_DIR = 'demo';
 const LOCK_FILE = 'package-lock.json';
 
-/**
- * Reads one extracted release: `<dir>/demo/` holds its demo build and `<dir>/package-lock.json` the lockfile of its tag,
- * which gives the Angular and billboard.js versions the demo was built with.
- *
- * @param dir - Folder of the release, named after its version.
- * @param version - Library version of the release.
- * @returns The release demo.
- */
+/** `dir/demo/` holds the demo build, and `dir/package-lock.json` the lockfile of the release tag, which gives the versions it was built with. */
 export function readRelease(dir: string, version: string): ReleaseDemo {
     parseVersion(version);
 

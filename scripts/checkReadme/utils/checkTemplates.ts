@@ -4,12 +4,7 @@ import type { Sample } from '../models';
 
 import { componentTemplateUrls } from './componentTemplateUrls';
 
-/**
- * Checks that every HTML sample is the `templateUrl` of a component in a TypeScript sample.
- *
- * @param samples - The samples.
- * @throws Error naming the first HTML sample that no component uses.
- */
+/** Every HTML sample must be the `templateUrl` of a component in a TypeScript sample, so that the compiler checks it. */
 export function checkTemplates(samples: Sample[]): void {
     const templates = new Set(
         samples.filter(({ path }) => path.endsWith('.ts')).flatMap(({ code, path }) => componentTemplateUrls(code, path).map((url) => posix.join(posix.dirname(path), url))),

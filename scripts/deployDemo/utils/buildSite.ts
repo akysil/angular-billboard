@@ -6,14 +6,7 @@ import type { ReleaseDemo, SiteLine } from '../models';
 
 import { renderIndex } from './renderIndex';
 
-/**
- * Builds the whole site from scratch: the highest release of each major at `vN/`, and the root index listing every line.
- * Older releases of a major are left out; their demos stay attached to their GitHub Releases.
- *
- * @param releases - The released demo builds, in any order.
- * @param site - Output folder; replaced if it exists.
- * @returns The lines of the site, highest major first.
- */
+/** Replaces `site`. Only the highest release of each major is served; older demos stay attached to their GitHub Releases. */
 export function buildSite(releases: ReleaseDemo[], site: string): SiteLine[] {
     const latest = new Map<number, ReleaseDemo>();
 

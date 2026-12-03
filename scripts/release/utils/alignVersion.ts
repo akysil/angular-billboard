@@ -13,9 +13,6 @@ const CHANGELOG_FILE = join(LIBRARY_DIR, 'CHANGELOG.md');
 /**
  * Keeps the library major version equal to the Angular major version after `changeset version`.
  * A version below the Angular major, such as the first release of a line, becomes `N.0.0`, and its changelog heading follows.
- *
- * @param root - The workspace root.
- * @returns A summary of what changed.
  */
 export function alignVersion(root: string): string {
     const library = readLibrary(root);

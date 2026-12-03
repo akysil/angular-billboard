@@ -3,14 +3,7 @@ import { join } from 'node:path';
 
 import { escapeHtml } from './escapeHtml';
 
-/**
- * Fills a template from `scripts/deployDemo/templates/` by replacing each `{{name}}` placeholder.
- *
- * @param name - The template file name, without `.html`.
- * @param text - Placeholder values inserted as escaped text.
- * @param html - Placeholder values inserted as HTML, unescaped.
- * @returns The filled template, without its trailing newline.
- */
+/** Replaces each `{{name}}` placeholder: `text` values escaped, `html` values as they are. */
 export function fillTemplate(name: string, text: Record<string, string>, html: Record<string, string> = {}): string {
     const template = readFileSync(join(__dirname, '..', 'templates', `${name}.html`), 'utf8').trimEnd();
 
