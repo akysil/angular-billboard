@@ -12,6 +12,8 @@ import sortDestructureKeys from 'eslint-plugin-sort-destructure-keys';
 import tsdoc from 'eslint-plugin-tsdoc';
 import tseslint from 'typescript-eslint';
 
+import { NO_INLINE_HTML } from './CONSTANTS';
+
 /* angular-eslint types its plugins and configs for an older ESLint API; ESLint 10 runs them unchanged. */
 const angularPlugin = angular as unknown as ESLint.Plugin;
 const angularRules = angular.configs.recommended.rules as Linter.RulesRecord;
@@ -131,13 +133,7 @@ export const typescriptConfig = defineConfig([
         files: ['**/*.ts'],
         ignores: ['**/*.spec.ts'],
         rules: {
-            'no-restricted-syntax': [
-                'error',
-                {
-                    message: 'Keep HTML in a standalone .html file (templateUrl, or a templates/ folder for scripts).',
-                    selector: 'Literal[value=/(?<![\\w])<(!doctype|[a-z][\\w-]*[\\s>])/i], TemplateElement[value.raw=/(?<![\\w])<(!doctype|[a-z][\\w-]*[\\s>])/i]',
-                },
-            ],
+            'no-restricted-syntax': ['error', NO_INLINE_HTML],
         },
     },
     {

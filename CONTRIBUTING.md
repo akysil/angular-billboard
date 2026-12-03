@@ -49,9 +49,11 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 - Code used by more than one script goes in `scripts/CONSTANTS.ts`, `scripts/utils/` and `scripts/models/` instead.
 - Each file outside `index.ts`, `CONSTANTS.ts` and entry points exports one symbol and is named exactly after it, case included. Types, interfaces and classes are PascalCase (`ReleasePlan` in `ReleasePlan.ts`), and functions are camelCase (`parseVersion` in `parseVersion.ts`). Exported UPPER_SNAKE_CASE constants all go in the folder's `CONSTANTS.ts` (`LIBRARY_DIR` in `scripts/release/CONSTANTS.ts`); a constant used by one file stays unexported in it. Folders are camelCase.
 - Each `utils/` and `models/` folder has an `index.ts` that holds only `export * from './<file>';` lines. Code outside a folder imports from its `index.ts`; code inside it imports sibling files directly, so that the barrels never create import cycles.
-- `eslint-config/` follows the same layout: each config in its own file named after it, and the local lint plugin in `eslint-config/conventionsPlugin/` with its rules in `utils/` and its constants in `CONSTANTS.ts`. The rest of the repository keeps kebab-case.
+- `eslint-config/` follows the same layout: each config in its own file named after it, and its exported constants in `CONSTANTS.ts`. The rest of the repository keeps kebab-case.
 - No code imports a script folder: importing it runs the script.
-- ESLint enforces the names, the single export, the content of `index.ts` files and the imports. `scripts/` and `eslint-config/` have no unit tests; CI lints and type-checks them, and runs the `check*` scripts.
+- ESLint enforces, with stock rules: camelCase folder names; file names of letters and digits only; one export per file; exported UPPER_SNAKE_CASE constants only in `CONSTANTS.ts`; `index.ts` files that hold only `export * from './<file>';` lines; and no import of a script's own folder through `..`.
+- Review checks the rest: a file named exactly after its export, case included; a script folder's `index.ts` re-exporting `./<name>`; no import of another script's folder; and sibling imports inside a folder.
+- `scripts/` and `eslint-config/` have no unit tests; CI lints and type-checks them, and runs the `check*` scripts.
 
 ## Reporting bugs
 
