@@ -45,14 +45,13 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 - A script with no helpers is a single file, `scripts/<name>.ts`. A script that needs more files is a folder, `scripts/<name>/`, with:
     - `<name>.ts`, a thin entry point that calls `main` and sets the exit code;
     - `index.ts`, which holds only `export * from './<name>';`, so that `tsx scripts/<name>` runs the script in either form;
-    - `utils/` for its functions and constants, `main` included, and `models/` for its interfaces and types;
-    - `testing/` for helpers that several of its specs share, and any `templates/` or `fixtures/` it reads.
+    - `utils/` for its functions and constants, `main` included, `models/` for its interfaces and types, and any `templates/` it reads.
 - Code used by more than one script goes in `scripts/utils/` and `scripts/models/` instead.
-- Each file outside `index.ts`, entry points and specs exports one symbol and is named exactly after it, case included. Types, interfaces and classes are PascalCase (`ReleasePlan` in `ReleasePlan.ts`), functions are camelCase (`parseVersion` in `parseVersion.ts`), and constants are camelCase or UPPER_SNAKE_CASE (`LIBRARY_DIR` in `LIBRARY_DIR.ts`). A spec takes the name of the file it tests. Folders are camelCase.
-- Each `utils/`, `models/` and `testing/` folder has an `index.ts` that holds only `export * from './<file>';` lines. Code outside a folder imports from its `index.ts`; code inside it imports sibling files directly, so that the barrels never create import cycles.
-- Specs sit next to the file they test and import from `utils/`, `models/` and `testing/`, never from a script folder: importing it runs the script.
+- Each file outside `index.ts` and entry points exports one symbol and is named exactly after it, case included. Types, interfaces and classes are PascalCase (`ReleasePlan` in `ReleasePlan.ts`), functions are camelCase (`parseVersion` in `parseVersion.ts`), and constants are camelCase or UPPER_SNAKE_CASE (`LIBRARY_DIR` in `LIBRARY_DIR.ts`). Folders are camelCase.
+- Each `utils/` and `models/` folder has an `index.ts` that holds only `export * from './<file>';` lines. Code outside a folder imports from its `index.ts`; code inside it imports sibling files directly, so that the barrels never create import cycles.
 - `eslint-config/` follows the same layout: each config in its own file named after it, and the local lint plugin in `eslint-config/conventionsPlugin/` with its rules in `utils/`. The rest of the repository keeps kebab-case.
-- ESLint enforces the names, the single export, the content of `index.ts` files and the imports. Coverage leaves out `index.ts` files, `models/`, `testing/` and entry points.
+- No code imports a script folder: importing it runs the script.
+- ESLint enforces the names, the single export, the content of `index.ts` files and the imports. `scripts/` and `eslint-config/` have no unit tests; CI lints and type-checks them, and runs the `check*` scripts.
 
 ## Reporting bugs
 
