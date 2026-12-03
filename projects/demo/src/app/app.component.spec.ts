@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -21,6 +23,10 @@ function flushSources(http: HttpTestingController, example: Example): void {
     for (const path of example.files) {
         http.expectOne(`examples/${path}`).flush(`${SOURCE} ${path}`);
     }
+}
+
+function installedVersion(packageJson: string): string {
+    return (JSON.parse(readFileSync(packageJson, 'utf8')) as { version: string }).version;
 }
 
 function text(element: Element | null): string | undefined {
@@ -54,6 +60,22 @@ describe('AppComponent', () => {
 
         expect(text(element.querySelector('h1'))).toBe(HEADING);
         expect([...element.querySelectorAll('nav a')].map(text)).toEqual(EXAMPLES.map((example) => example.title));
+    });
+
+    it('shows the versions it runs', async () => {
+        const fixture = TestBed.createComponent(AppComponent);
+        fixture.detectChanges();
+        await fixture.componentInstance.versions.billboard;
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const angularBillboard = installedVersion('projects/angular-billboard/package.json');
+        const angular = installedVersion('node_modules/@angular/core/package.json');
+        const billboard = installedVersion('node_modules/billboard.js/package.json');
+
+        expect(text((fixture.nativeElement as HTMLElement).querySelector('.versions'))).toBe(
+            `angular-billboard ${angularBillboard} · Angular ${angular} · billboard.js ${billboard}`,
+        );
     });
 
     it('redirects unknown paths to the first example', async () => {
