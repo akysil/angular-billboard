@@ -15,7 +15,7 @@ Start with the oldest [open issue that is not blocked and not assigned](https://
 
 ## Releases
 
-Releases are made with [Changesets](https://github.com/changesets/changesets). After changesets land on `main` or a `vN.x` branch, a "version packages" pull request collects them, bumps the version and updates `projects/angular-billboard/CHANGELOG.md`. Merging that pull request publishes the version to npm, under `latest` from `main` or `ngN` from a `vN.x` branch, then tags the release `vN.x.y` and creates a GitHub Release with the built demo attached.
+Releases are made with [Changesets](https://github.com/changesets/changesets). After changesets land on `main` or a `vN.x` branch, a "version packages" pull request collects them, bumps the version and updates `projects/angular-billboard/CHANGELOG.md`. Merging that pull request publishes the version to npm, under `latest` from `main` or `ngN` from a `vN.x` branch, then tags the release `vN.x.y` and creates a GitHub Release with the built demo attached. The demo site is then rebuilt from the demos attached to all GitHub Releases: each version at `vN/N.x.y/`, and the highest version of each major at `vN/`. The "Deploy demo" workflow can also be run by hand to rebuild it.
 
 ## Development
 

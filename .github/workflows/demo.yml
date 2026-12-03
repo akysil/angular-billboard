@@ -1,18 +1,9 @@
 name: Deploy demo
 
+# Rebuilds the whole demo site from the demo zip of every GitHub Release and deploys it to GitHub Pages.
 on:
   workflow_call:
-    inputs:
-      version:
-        description: Library version to deploy, for example 17.0.0
-        required: true
-        type: string
   workflow_dispatch:
-    inputs:
-      version:
-        description: Library version to deploy, for example 17.0.0
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -22,26 +13,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy demo
+  build:
+    name: Build site
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    env:
-      BASE_HREF: /${{ github.event.repository.name }}/
-      VERSION: ${{ inputs.version }}
+    timeout-minutes: 15
     steps:
-      - name: Check version
-        run: |
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Expected a version like 17.0.0, got \"$VERSION\"."
-            exit 1
-          fi
-          echo "MAJOR=${VERSION%%.*}" >> "$GITHUB_ENV"
-
+      # The tags are needed to read each release's lockfile.
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -52,41 +32,48 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Build library
-        run: npm run build
-
-      - name: Build demo
-        run: |
-          npm run build:demo -- --base-href "${BASE_HREF}v${MAJOR}/" --output-path dist/demo-latest
-          npm run build:demo -- --base-href "${BASE_HREF}v${MAJOR}/${VERSION}/" --output-path dist/demo-snapshot
-
-      - name: Check out gh-pages
+      - name: Download release demos
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
+          RELEASES: ${{ runner.temp }}/releases
         run: |
-          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git ls-remote --exit-code --heads "$remote" gh-pages > /dev/null; then
-            git clone --depth 1 --branch gh-pages "$remote" site
-          else
-            git init --initial-branch gh-pages site
-            git -C site remote add origin "$remote"
-          fi
+          mkdir -p "$RELEASES"
+          gh release list --limit 1000 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' > "${RUNNER_TEMP}/tags"
+          # The tag list is read from descriptor 3, so no command in the loop can consume it from stdin.
+          while IFS= read -r -u 3 tag; do
+            version="${tag#v}"
+            zip="angular-billboard-demo-${version}.zip"
+            # A failed lookup stops the job: skipping the release would drop its folders from the site.
+            assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
+            if ! grep -qxF "$zip" <<< "$assets"; then
+              echo "::notice::${tag} has no demo, skipping it."
+              continue
+            fi
+            dir="${RELEASES}/${version}"
+            gh release download "$tag" --pattern "$zip" --dir "$dir"
+            unzip -q "${dir}/${zip}" -d "${dir}/demo"
+            git show "refs/tags/${tag}:package-lock.json" > "${dir}/package-lock.json"
+          done 3< "${RUNNER_TEMP}/tags"
 
-      - name: Update site
-        run: |
-          npx tsx scripts/deploy-demo.ts \
-            --version "$VERSION" \
-            --latest dist/demo-latest/browser \
-            --snapshot dist/demo-snapshot/browser \
-            --site site
+      - name: Build site
+        run: npx tsx scripts/deploy-demo.ts --releases "${RUNNER_TEMP}/releases" --site site
 
-      - name: Publish
-        run: |
-          git -C site add --all
-          if git -C site diff --cached --quiet; then
-            echo "Nothing changed."
-            exit 0
-          fi
-          git -C site -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit --message "Deploy demo ${VERSION}"
-          git -C site push origin gh-pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Deploy site
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      pages: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

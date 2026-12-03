@@ -231,9 +231,9 @@ jobs:
 
   demo:
     name: Demo
-    needs: [plan, release]
+    needs: release
     permissions:
-      contents: write
+      contents: read
+      id-token: write
+      pages: write
     uses: ./.github/workflows/demo.yml
-    with:
-      version: ${{ needs.plan.outputs.version }}
