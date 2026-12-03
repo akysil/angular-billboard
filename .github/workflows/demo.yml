@@ -67,6 +67,8 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v5
         with:
+          # The site's .nojekyll is a dotfile, which v4 and later leave out by default.
+          include-hidden-files: true
           path: site
 
   deploy:
