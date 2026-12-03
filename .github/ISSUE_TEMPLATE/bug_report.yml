@@ -47,7 +47,7 @@ body:
     id: repro
     attributes:
       label: Reproduction link
-      description: A StackBlitz or a minimal repository is the fastest way to get this fixed.
+      description: Fork the StackBlitz starter for your Angular version from the [compatibility table](https://github.com/akysil/angular-billboard#compatibility) or share a minimal repository that reproduces the issue.
   - type: textarea
     id: logs
     attributes:

@@ -14,9 +14,9 @@ angular-billboard is a thin wrapper: one standalone component that takes billboa
 
 Each angular-billboard major version matches an Angular major version.
 
-| angular-billboard | Angular | billboard.js | Demo                                                        |
-| ----------------- | ------- | ------------ | ----------------------------------------------------------- |
-| 17.x              | ^17.3.0 | ^4.0.0       | [v17 demo](https://akysil.github.io/angular-billboard/v17/) |
+| angular-billboard | Angular | billboard.js | Demo                                                        | StackBlitz                                                                                               |
+| ----------------- | ------- | ------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 17.x              | ^17.3.0 | ^4.0.0       | [v17 demo](https://akysil.github.io/angular-billboard/v17/) | [v17 starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng17) |
 
 ## Install
 
@@ -41,6 +41,8 @@ Then add the stylesheet to the `styles` of your application's build target in `a
 ```
 
 ## Quick start
+
+[Open in StackBlitz](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng17) to try a bar chart. For another Angular version, use its starter from the [compatibility table](#compatibility).
 
 Import `AngularBillboardComponent` into a standalone component and pass it billboard.js options:
 
