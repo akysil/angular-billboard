@@ -32,6 +32,7 @@ jobs:
       - name: Install
         run: npm ci
 
+      # Only the newest release with a demo is needed for each major.
       - name: Download release demos
         env:
           GH_REPO: ${{ github.repository }}
@@ -39,12 +40,17 @@ jobs:
           RELEASES: ${{ runner.temp }}/releases
         run: |
           mkdir -p "$RELEASES"
-          gh release list --limit 1000 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' > "${RUNNER_TEMP}/tags"
+          gh release list --limit 1000 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' | sort --reverse --version-sort > "${RUNNER_TEMP}/tags"
           # The tag list is read from descriptor 3, so no command in the loop can consume it from stdin.
+          declare -A served
           while IFS= read -r -u 3 tag; do
             version="${tag#v}"
+            major="${version%%.*}"
+            if [[ -n "${served[$major]:-}" ]]; then
+              continue
+            fi
             zip="angular-billboard-demo-${version}.zip"
-            # A failed lookup stops the job: skipping the release would drop its folders from the site.
+            # A failed lookup stops the job: skipping the release could serve an older demo or drop the major.
             assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
             if ! grep -qxF "$zip" <<< "$assets"; then
               echo "::notice::${tag} has no demo, skipping it."
@@ -54,6 +60,7 @@ jobs:
             gh release download "$tag" --pattern "$zip" --dir "$dir"
             unzip -q "${dir}/${zip}" -d "${dir}/demo"
             git show "refs/tags/${tag}:package-lock.json" > "${dir}/package-lock.json"
+            served[$major]="$tag"
           done 3< "${RUNNER_TEMP}/tags"
 
       - name: Build site
