@@ -6,7 +6,7 @@ import type { ReleaseDemo, SiteLine } from '../models';
 
 import { renderIndex } from './renderIndex';
 
-/** Replaces `site`. Only the highest release of each major is served; older demos stay attached to their GitHub Releases. */
+/** Replaces `site`. Serves the highest release of each major; older demos stay on their GitHub Releases. */
 export function buildSite(releases: ReleaseDemo[], site: string): SiteLine[] {
     const latest = new Map<number, ReleaseDemo>();
 

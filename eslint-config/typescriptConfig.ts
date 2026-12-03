@@ -14,7 +14,7 @@ import tseslint from 'typescript-eslint';
 
 import { NO_CONST_IN_DESCRIBE, NO_INLINE_HTML } from './CONSTANTS';
 
-/* angular-eslint types its plugins and configs for an older ESLint API; ESLint 10 runs them unchanged. */
+/* angular-eslint is typed for an older ESLint API; ESLint 10 runs it unchanged. */
 const angularPlugin = angular as unknown as ESLint.Plugin;
 const angularRules = angular.configs.recommended.rules as Linter.RulesRecord;
 const inlineTemplates = angularTemplate.processors['extract-inline-html'] as Linter.Processor;
@@ -36,7 +36,7 @@ export const typescriptConfig = defineConfig([
         processor: inlineTemplates,
         rules: {
             ...angularRules,
-            /* Dropped from angular-eslint's recommended set after 17; kept so the rules stay as they were. */
+            /* Kept from angular-eslint 17's recommended set. */
             '@angular-eslint/component-class-suffix': 'error',
             '@angular-eslint/directive-class-suffix': 'error',
             '@typescript-eslint/explicit-function-return-type': 'error',

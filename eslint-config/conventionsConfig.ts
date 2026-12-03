@@ -34,7 +34,6 @@ export const conventionsConfig = defineConfig([
     },
     {
         files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/*.ts`),
-        // CONSTANTS.ts holds every exported constant of its folder.
         ignores: ['**/*.d.ts', '**/*.spec.ts', '**/index.ts', '**/CONSTANTS.ts'],
         rules: {
             'no-restricted-syntax': ['error', NO_INLINE_HTML, ONE_EXPORT, CONSTANT_OUTSIDE_CONSTANTS],

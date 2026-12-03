@@ -9,7 +9,7 @@ import { lockedVersion } from './lockedVersion';
 const DEMO_DIR = 'demo';
 const LOCK_FILE = 'package-lock.json';
 
-/** `dir/demo/` holds the demo build, and `dir/package-lock.json` the lockfile of the release tag, which gives the versions it was built with. */
+/** `dir/demo/` is the demo build; `dir/package-lock.json`, from the release tag, gives the versions it was built with. */
 export function readRelease(dir: string, version: string): ReleaseDemo {
     parseVersion(version);
 

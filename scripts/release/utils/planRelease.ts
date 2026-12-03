@@ -12,10 +12,6 @@ import { tagExists } from './tagExists';
 const CHANGESET_DIR = '.changeset';
 const CHANGESET_README = 'README.md';
 
-/**
- * Opens the version pull request while changesets are pending, otherwise releases the library version unless it is already tagged
- * or does not belong to this line.
- */
 export function planRelease(root: string, branch: string): ReleasePlan {
     const angular = angularMajor(root);
     const npmTag = distTag(branch, angular);
