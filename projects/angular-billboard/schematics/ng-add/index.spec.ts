@@ -51,7 +51,7 @@ function readDependencies(tree: Tree): Record<string, string> {
     return (JSON.parse(tree.readText('package.json')) as Manifest).dependencies;
 }
 
-/** Rewrites the app's build target in angular.json; `update` returns the new target or `undefined` to remove it. */
+/** `update` returns `undefined` to remove the target. */
 function updateBuild(tree: UnitTestTree, update: (build: Target) => Target | undefined): void {
     const workspace = readWorkspace(tree);
     const { architect } = workspace.projects[APP];

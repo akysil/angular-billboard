@@ -35,6 +35,7 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 
 ## Conventions
 
+- Names and types explain the code; add a comment only for what they can't, usually why.
 - Start every `ts` and `html` code block in `README.md` with a file path that has the matching extension, like `` ```ts src/app/chart.component.ts ``, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
 - Write scripts in TypeScript, laid out as below and run with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
 - Keep HTML in standalone `.html` files: component templates in `templateUrl` files, and script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML tags inside strings in non-test TypeScript files.

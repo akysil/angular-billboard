@@ -6,9 +6,6 @@ import { version } from '../../../angular-billboard/package.json';
 
 import { EXAMPLES } from './examples';
 
-/**
- * Root component of the demo application: the versions it runs and navigation between the examples.
- */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AsyncPipe, RouterLink, RouterLinkActive, RouterOutlet],

@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { AngularBillboardComponent } from 'angular-billboard';
 import { bar, type ChartOptions } from 'billboard.js';
 
-/** The theme stylesheets that billboard.js ships in `billboard.js/dist/theme/`. */
+/** The themes billboard.js ships in `billboard.js/dist/theme/`. */
 const THEMES = ['dark', 'datalab', 'graph', 'insight', 'modern'];
 
 /** Where billboard.js caches the theme colors after the first chart reads them. */
@@ -29,12 +29,10 @@ const OPTIONS: ChartOptions = {
     templateUrl: './themes-example.component.html',
 })
 export class ThemesExampleComponent {
-    /** The stylesheet of the applied theme, `null` for the default. */
     private applied: HTMLLinkElement | null = null;
-    /** The name of the applied theme, `''` for the default. */
+    /** `''` for the default theme. */
     private appliedTheme = '';
     private readonly document = inject(DOCUMENT);
-    /** The stylesheet of a theme that is still loading. */
     private pending: HTMLLinkElement | null = null;
 
     readonly options = signal<ChartOptions>(OPTIONS);
@@ -85,7 +83,6 @@ export class ThemesExampleComponent {
         delete (this.document.body as unknown as Record<string, unknown>)[COLOR_CACHE];
     }
 
-    /** Replaces the applied stylesheet and creates the chart again with its colors. */
     private useStylesheet(stylesheet: HTMLLinkElement | null, theme: string): void {
         this.applied?.remove();
         this.applied = stylesheet;

@@ -87,7 +87,6 @@ jobs:
       - name: Install
         run: npm ci
 
-      # Opens or updates the "version packages" pull request for this branch.
       # It uses the app token because pull requests opened with the default GITHUB_TOKEN do not trigger other workflows, so CI would not run on them.
       - name: Open the version pull request
         uses: changesets/action/version@v2.1.2

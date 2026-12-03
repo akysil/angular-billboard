@@ -8,7 +8,6 @@ export const BILLBOARD_PACKAGE = 'billboard.js';
 export const BILLBOARD_VERSION = '^4.0.0';
 export const BILLBOARD_STYLESHEET = 'node_modules/billboard.js/dist/billboard.css';
 
-/** Adds billboard.js to the workspace dependencies and its stylesheet to the application's global styles. */
 export function ngAdd(options: Schema): Rule {
     return chain([addDependency(BILLBOARD_PACKAGE, BILLBOARD_VERSION, { existing: ExistingBehavior.Skip }), addStylesheet(options)]);
 }
@@ -37,7 +36,6 @@ function addStylesheet({ project: projectName }: Schema): Rule {
     });
 }
 
-/** Appends the billboard.js stylesheet to `options.styles`, unless it is already listed as a path or an `{ input }` entry. */
 function appendStylesheet(options: Record<string, JsonValue | undefined>): void {
     const { styles } = options;
     const entries = Array.isArray(styles) ? styles : [];
