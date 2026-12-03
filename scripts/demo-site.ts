@@ -1,43 +1,44 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 /**
- * What a line folder `vN/` serves, stored in `vN/demo.json`.
+ * One major version line of the site: the demo of its newest release, served at `vN/`.
  */
-export interface LineInfo {
-    /** Angular version the demo was built with. */
+export interface SiteLine {
+    /** Angular version the served demo was built with. */
     angular: string;
-    /** billboard.js version the demo was built with. */
+    /** billboard.js version the served demo was built with. */
     billboard: string;
+    /** Major version of the line. */
+    major: number;
     /** Library version served at the line folder. */
     version: string;
 }
 
 /**
- * Input of {@link deployDemo}.
+ * One released demo build, as the deploy job extracts it from a GitHub Release.
  */
-export interface DeployOptions {
+export interface ReleaseDemo {
     /** Angular version the demo was built with. */
     angular: string;
     /** billboard.js version the demo was built with. */
     billboard: string;
-    /** Build output with the base href of the line folder, `vN/`. */
-    latest: string;
-    /** Checkout of the published site, updated in place. */
-    site: string;
-    /** Build output with the base href of the snapshot folder, `vN/N.x.y/`. */
-    snapshot: string;
-    /** Library version being deployed, `N.x.y`. */
+    /** Folder holding the extracted demo build, built with a relative base href. */
+    demo: string;
+    /** Library version of the release, `N.x.y`. */
     version: string;
+}
+
+interface PackageLock {
+    packages?: Record<string, undefined | { version?: string }>;
 }
 
 type Version = [major: number, minor: number, patch: number];
 
 const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
-const LINE_PATTERN = /^v(\d+)$/;
-const INFO_FILE = 'demo.json';
-const OPTION_NAMES = ['latest', 'site', 'snapshot', 'version'] as const;
+const DEMO_DIR = 'demo';
+const LOCK_FILE = 'package-lock.json';
 
 /**
  * Parses a plain `major.minor.patch` version.
@@ -70,127 +71,117 @@ export function compareVersions(a: string, b: string): number {
 }
 
 /**
- * Publishes one demo build into the site: `vN/N.x.y/` always, and `vN/` unless that line already serves a newer version.
- * Folders of other lines and other snapshots are left untouched. The root index is regenerated afterwards.
+ * Reads one extracted release: `<dir>/demo/` holds its demo build and `<dir>/package-lock.json` the lockfile of its tag,
+ * which gives the Angular and billboard.js versions the demo was built with.
  *
- * @param options - What to deploy and where.
- * @returns Whether the line folder `vN/` now serves this version.
+ * @param dir - Folder of the release, named after its version.
+ * @param version - Library version of the release.
+ * @returns The release demo.
  */
-export function deployDemo(options: DeployOptions): { latestUpdated: boolean } {
-    const [major] = parseVersion(options.version);
-    const [angularMajor] = parseVersion(options.angular);
+export function readRelease(dir: string, version: string): ReleaseDemo {
+    parseVersion(version);
 
-    parseVersion(options.billboard);
+    const lock = JSON.parse(readFileSync(join(dir, LOCK_FILE), 'utf8')) as PackageLock;
 
-    if (major !== angularMajor) {
-        throw new Error(`Version ${options.version} does not match Angular ${options.angular}: the major versions must be equal.`);
-    }
-
-    const lineDir = join(options.site, `v${major}`);
-    const snapshotDir = join(lineDir, options.version);
-
-    rmSync(snapshotDir, { force: true, recursive: true });
-    mkdirSync(snapshotDir, { recursive: true });
-    cpSync(options.snapshot, snapshotDir, { recursive: true });
-
-    const current = readLineInfo(lineDir);
-    const latestUpdated = !current || compareVersions(options.version, current.version) >= 0;
-
-    if (latestUpdated) {
-        for (const entry of readdirSync(lineDir)) {
-            if (!VERSION_PATTERN.test(entry)) {
-                rmSync(join(lineDir, entry), { force: true, recursive: true });
-            }
-        }
-
-        cpSync(options.latest, lineDir, { recursive: true });
-
-        const info: LineInfo = { angular: options.angular, billboard: options.billboard, version: options.version };
-
-        writeFileSync(join(lineDir, INFO_FILE), `${JSON.stringify(info, null, 4)}\n`);
-    }
-
-    writeFileSync(join(options.site, '.nojekyll'), '');
-    writeFileSync(join(options.site, 'index.html'), renderIndex(options.site));
-
-    return { latestUpdated };
+    return {
+        angular: lockedVersion(lock, '@angular/core', version),
+        billboard: lockedVersion(lock, 'billboard.js', version),
+        demo: join(dir, DEMO_DIR),
+        version,
+    };
 }
 
 /**
- * Command line entry: `tsx scripts/deploy-demo.ts --version 17.0.0 --latest <dir> --snapshot <dir> --site <dir>`.
- * `--angular` and `--billboard` default to the versions installed in `node_modules` of the current folder.
+ * Builds the whole site from scratch: the highest release of each major at `vN/`, and the root index listing every line.
+ * Older releases of a major are left out; their demos stay attached to their GitHub Releases.
+ *
+ * @param releases - The released demo builds, in any order.
+ * @param site - Output folder; replaced if it exists.
+ * @returns The lines of the site, highest major first.
+ */
+export function buildSite(releases: ReleaseDemo[], site: string): SiteLine[] {
+    const latest = new Map<number, ReleaseDemo>();
+
+    for (const release of releases) {
+        const [major] = parseVersion(release.version);
+        const [angularMajor] = parseVersion(release.angular);
+
+        parseVersion(release.billboard);
+
+        if (major !== angularMajor) {
+            throw new Error(`Version ${release.version} does not match Angular ${release.angular}: the major versions must be equal.`);
+        }
+
+        const current = latest.get(major);
+
+        if (!current || compareVersions(release.version, current.version) > 0) {
+            latest.set(major, release);
+        }
+    }
+
+    rmSync(site, { force: true, recursive: true });
+    mkdirSync(site, { recursive: true });
+
+    const lines = [...latest].map(([major, { angular, billboard, demo, version }]): SiteLine => {
+        cpSync(demo, join(site, `v${major}`), { recursive: true });
+
+        return { angular, billboard, major, version };
+    });
+
+    lines.sort((a, b) => b.major - a.major);
+    writeFileSync(join(site, '.nojekyll'), '');
+    writeFileSync(join(site, 'index.html'), renderIndex(lines));
+
+    return lines;
+}
+
+/**
+ * Command line entry: `tsx scripts/deploy-demo.ts --releases <dir> --site <dir>`.
+ * Each subfolder of `--releases` is one release, named after its version, as {@link readRelease} expects.
  *
  * @param args - The command line arguments, without the node and script paths.
- * @returns A summary of what was deployed.
+ * @returns A summary of the built site.
  */
 export function main(args: string[]): string {
     const { values } = parseArgs({
         args,
         options: {
-            angular: { type: 'string' },
-            billboard: { type: 'string' },
-            latest: { type: 'string' },
+            releases: { type: 'string' },
             site: { type: 'string' },
-            snapshot: { type: 'string' },
-            version: { type: 'string' },
         },
         strict: true,
     });
 
-    const { angular, billboard, latest, site, snapshot, version } = values;
+    const { releases, site } = values;
 
-    if (!latest || !site || !snapshot || !version) {
-        const missing = OPTION_NAMES.filter((name) => !values[name]);
+    if (!releases || !site) {
+        const missing = (['releases', 'site'] as const).filter((name) => !values[name]);
 
         throw new Error(`Missing required options: ${missing.map((name) => `--${name}`).join(', ')}.`);
     }
 
-    const options: DeployOptions = {
-        angular: angular ?? installedVersion('@angular/core'),
-        billboard: billboard ?? installedVersion('billboard.js'),
-        latest,
-        site,
-        snapshot,
-        version,
-    };
-    const { latestUpdated } = deployDemo(options);
-    const [major] = parseVersion(options.version);
+    const demos = readdirSync(releases).map((version) => readRelease(join(releases, version), version));
 
-    return latestUpdated
-        ? `Deployed ${options.version} to v${major}/ and v${major}/${options.version}/.`
-        : `Deployed ${options.version} to v${major}/${options.version}/ only: v${major}/ already serves a newer version.`;
+    if (demos.length === 0) {
+        throw new Error(`No releases found in ${releases}.`);
+    }
+
+    const lines = buildSite(demos, site);
+
+    return `Built the site from ${demos.length} release(s): ${lines.map(({ major, version }) => `v${major}/ serves ${version}`).join(', ')}.`;
 }
 
 /**
- * Renders the root page that lists every release line found in the site.
+ * Renders the root page that lists every release line.
  *
- * @param site - Checkout of the published site.
+ * @param lines - The lines of the site, in the order to list them.
  * @returns The HTML of the root `index.html`.
  */
-export function renderIndex(site: string): string {
-    const lines = readdirSync(site, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && LINE_PATTERN.test(entry.name))
-        .map((entry) => {
-            const dir = join(site, entry.name);
+export function renderIndex(lines: SiteLine[]): string {
+    const rows = lines.map(({ billboard, major, version }) => {
+        const [billboardMajor] = parseVersion(billboard);
 
-            return { dir, info: readLineInfo(dir), major: Number(entry.name.slice(1)), name: entry.name };
-        })
-        .filter((line): line is typeof line & { info: LineInfo } => line.info !== undefined)
-        .sort((a, b) => b.major - a.major);
-
-    const rows = lines.map(({ dir, info, major, name }) => {
-        const [billboardMajor] = parseVersion(info.billboard);
-        const snapshots = readdirSync(dir)
-            .filter((entry) => VERSION_PATTERN.test(entry))
-            .sort((a, b) => compareVersions(b, a))
-            .map((version) => fillTemplate('snapshot', { line: name, version }))
-            .join(', ');
-
-        return fillTemplate(
-            'line',
-            { billboard: info.billboard, billboardMajor: String(billboardMajor), line: name, major: String(major), version: info.version },
-            { snapshots },
-        );
+        return fillTemplate('line', { billboard, billboardMajor: String(billboardMajor), line: `v${major}`, major: String(major), version });
     });
 
     return `${fillTemplate('index', {}, { rows: rows.join('\n') })}\n`;
@@ -224,14 +215,12 @@ function escapeHtml(value: string): string {
     return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function installedVersion(name: string): string {
-    const { version } = JSON.parse(readFileSync(join('node_modules', name, 'package.json'), 'utf8')) as { version: string };
+function lockedVersion(lock: PackageLock, name: string, release: string): string {
+    const version = lock.packages?.[`node_modules/${name}`]?.version;
+
+    if (!version) {
+        throw new Error(`The lockfile of ${release} has no version of ${name}.`);
+    }
 
     return version;
-}
-
-function readLineInfo(lineDir: string): LineInfo | undefined {
-    const file = join(lineDir, INFO_FILE);
-
-    return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as LineInfo) : undefined;
 }

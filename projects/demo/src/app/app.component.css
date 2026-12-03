@@ -12,6 +12,12 @@ h1 {
     margin: 0;
 }
 
+.versions {
+    color: #555;
+    font-size: 0.875rem;
+    margin: 0 auto 0 0;
+}
+
 .layout {
     display: grid;
     gap: 1.5rem;
