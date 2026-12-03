@@ -1,3 +1,4 @@
+const UPPER_SNAKE_CASE = '/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/';
 const EXPORT_STATEMENT = ':matches(ExportNamedDeclaration, ExportDefaultDeclaration, ExportAllDeclaration)';
 
 export const NO_INLINE_HTML = {
@@ -13,15 +14,15 @@ export const NO_CONST_IN_DESCRIBE = {
 
 export const ONE_EXPORT = {
     message: 'Export one symbol per file.',
-    selector: `Program > ${EXPORT_STATEMENT} ~ ${EXPORT_STATEMENT}, ExportNamedDeclaration > VariableDeclaration > VariableDeclarator:nth-child(2), ExportNamedDeclaration > ExportSpecifier:nth-child(2)`,
+    selector: `Program > ${EXPORT_STATEMENT} ~ ${EXPORT_STATEMENT}, ExportNamedDeclaration > VariableDeclaration > VariableDeclarator:nth-child(2), ExportNamedDeclaration > ExportSpecifier:nth-child(2), ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > :matches(ObjectPattern, ArrayPattern) > :nth-child(2)`,
 };
 
 export const CONSTANT_OUTSIDE_CONSTANTS = {
     message: "An exported UPPER_SNAKE_CASE constant goes in the folder's CONSTANTS.ts.",
-    selector: 'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > Identifier.id[name=/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/]',
+    selector: `ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > Identifier.id[name=${UPPER_SNAKE_CASE}], ExportSpecifier > Identifier.exported[name=${UPPER_SNAKE_CASE}]`,
 };
 
-export const INDEX_EXPORT_ALL_ONLY = { message: "An index.ts holds only `export * from './fileName';` lines.", selector: 'Program > :not(ExportAllDeclaration)' };
+export const INDEX_EXPORT_ALL_ONLY = { message: "An index.ts holds only `export * from './fileName';` lines.", selector: 'Program > :not(ExportAllDeclaration[exportKind="value"])' };
 
 export const INDEX_SIBLINGS_ONLY = {
     message: "An index.ts re-exports sibling files only: `export * from './fileName';`.",
@@ -30,5 +31,5 @@ export const INDEX_SIBLINGS_ONLY = {
 
 export const NO_SCRIPT_FOLDER_IMPORT = {
     message: 'Import from utils/ or models/, not from a script folder: importing it runs the script.',
-    regex: '^\\.\\.(/\\.\\.)*(/index(\\.ts)?)?$',
+    regex: '^\\.\\.(/\\.\\.)*(/(index(\\.ts)?)?)?$',
 };
