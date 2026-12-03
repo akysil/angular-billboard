@@ -2,10 +2,6 @@ name: Bug report
 description: Something in angular-billboard doesn't work as documented
 labels: ["type:bug"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thanks for reporting! Questions about chart options belong to [billboard.js](https://naver.github.io/billboard.js/), since this library passes options through unchanged.
   - type: input
     id: angular-billboard
     attributes:
@@ -47,7 +43,7 @@ body:
     id: repro
     attributes:
       label: Reproduction link
-      description: Fork the StackBlitz starter for your Angular version from the [compatibility table](https://github.com/akysil/angular-billboard#compatibility) or share a minimal repository that reproduces the issue.
+      description: Fork the StackBlitz starter for your Angular version from the [versions table](https://github.com/akysil/angular-billboard#versions) or share a minimal repository that reproduces the issue.
   - type: textarea
     id: logs
     attributes:
