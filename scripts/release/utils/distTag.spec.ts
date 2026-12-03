@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { ANGULAR_MAJOR } from '../testing';
+
 import { distTag } from './distTag';
 
-const ANGULAR_MAJOR = 17;
 const MAIN = 'main';
 const LINE_BRANCH = `v${ANGULAR_MAJOR}.x`;
 const OTHER_BRANCHES = ['feature', `v${ANGULAR_MAJOR + 1}.x`, `v${ANGULAR_MAJOR}.x-beta`, `${ANGULAR_MAJOR}.x`];

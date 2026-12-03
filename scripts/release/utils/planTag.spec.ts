@@ -3,12 +3,11 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { commitLibrary, createWorkspace, PEERS, runGit, writeLibrary } from '../testing';
+import { ANGULAR_MAJOR, commitLibrary, createWorkspace, PEERS, runGit, writeLibrary } from '../testing';
 
 import { LIBRARY_DIR } from './LIBRARY_DIR';
 import { planTag } from './planTag';
 
-const ANGULAR_MAJOR = 17;
 const LEGACY = '0.1.6';
 const MINOR = `${ANGULAR_MAJOR}.1.0`;
 const AHEAD = `${ANGULAR_MAJOR + 1}.0.0`;

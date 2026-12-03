@@ -2,11 +2,10 @@ import { rmSync } from 'node:fs';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { commitLibrary, createWorkspace, runGit, writeLibrary } from '../testing';
+import { ANGULAR_MAJOR, commitLibrary, createWorkspace, runGit, writeLibrary } from '../testing';
 
 import { main } from './main';
 
-const ANGULAR_MAJOR = 17;
 const MINOR = `${ANGULAR_MAJOR}.1.0`;
 const TAG = `v${MINOR}`;
 const MAIN = 'main';

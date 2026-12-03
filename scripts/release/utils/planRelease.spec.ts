@@ -3,11 +3,10 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createWorkspace, runGit, writeLibrary } from '../testing';
+import { ANGULAR_MAJOR, createWorkspace, runGit, writeLibrary } from '../testing';
 
 import { planRelease } from './planRelease';
 
-const ANGULAR_MAJOR = 17;
 const LEGACY = '0.1.6';
 const MINOR = `${ANGULAR_MAJOR}.1.0`;
 const TAG = `v${MINOR}`;
