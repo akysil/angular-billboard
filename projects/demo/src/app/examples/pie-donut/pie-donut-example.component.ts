@@ -14,7 +14,6 @@ const COLUMNS: [string, number][] = [
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'app-pie-donut-example',
-    standalone: true,
     templateUrl: './pie-donut-example.component.html',
 })
 export class PieDonutExampleComponent {

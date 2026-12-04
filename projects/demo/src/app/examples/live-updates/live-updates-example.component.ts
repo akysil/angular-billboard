@@ -17,7 +17,6 @@ function columns(step: number): [string, ...number[]][] {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'app-live-updates-example',
-    standalone: true,
     templateUrl: './live-updates-example.component.html',
 })
 export class LiveUpdatesExampleComponent {

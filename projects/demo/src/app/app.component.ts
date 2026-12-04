@@ -10,7 +10,6 @@ import { EXAMPLES } from './examples';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AsyncPipe, RouterLink, RouterLinkActive, RouterOutlet],
     selector: 'app-root',
-    standalone: true,
     styleUrl: './app.component.css',
     templateUrl: './app.component.html',
 })

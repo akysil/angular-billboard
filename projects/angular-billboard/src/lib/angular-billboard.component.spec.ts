@@ -9,6 +9,7 @@ import { AngularBillboardComponent } from './angular-billboard.component';
 
 const first: ChartOptions = { data: { columns: [['data1', 30, 200, 100]] } };
 const second: ChartOptions = { data: { columns: [['data2', 1, 2, 3]] } };
+const third: ChartOptions = { data: { columns: [['data3', 4, 5, 6]] } };
 
 interface FakeChart {
     destroy: Mock<() => void>;
@@ -19,7 +20,6 @@ interface FakeChart {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'angular-test-host',
-    standalone: true,
     template: '<angular-billboard [options]="options()" (chartInit)="charts.push($event)" />',
 })
 class HostComponent {
@@ -30,7 +30,6 @@ class HostComponent {
 @Component({
     imports: [AngularBillboardComponent],
     selector: 'angular-test-signal-host',
-    standalone: true,
     template: '<angular-billboard [options]="options" (chartInit)="chart.set($event)" />',
 })
 class SignalHostComponent {
@@ -111,6 +110,18 @@ describe('AngularBillboardComponent', () => {
             expect(generate).toHaveBeenLastCalledWith({ ...second, bindto: chartElement(fixture) });
             expect(host.charts).toHaveLength(2);
             expect(fake(host.charts[1]).destroy).not.toHaveBeenCalled();
+        });
+
+        it('creates only the chart for the latest options when they change twice before a render', async () => {
+            host.options.set(second);
+            fixture.changeDetectorRef.detectChanges();
+            host.options.set(third);
+            fixture.changeDetectorRef.detectChanges();
+            await settle(fixture, zoneless);
+
+            expect(generate).toHaveBeenCalledTimes(2);
+            expect(generate).toHaveBeenLastCalledWith({ ...third, bindto: chartElement(fixture) });
+            expect(host.charts).toHaveLength(2);
         });
 
         it('renders the host as a block, so billboard.js measures the component itself', () => {

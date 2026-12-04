@@ -32,12 +32,6 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Build the StackBlitz starters
-        run: |
-          for starter in examples/stackblitz-ng*/; do
-            (cd "$starter" && npm install --no-package-lock && npm run build)
-          done
-
       - name: Lint
         run: npm run lint
 
@@ -60,6 +54,22 @@ jobs:
 
       - name: Build library
         run: npm run build
+
+      # A starter whose angular-billboard range isn't on npm yet installs this build as npm would, not as a symlink.
+      - name: Build the StackBlitz starters
+        run: |
+          for starter in examples/stackblitz-ng*/; do
+            (
+              cd "$starter"
+              range=$(node -p "require('./package.json').dependencies['angular-billboard']")
+              if npm view "angular-billboard@$range" version > /dev/null 2>&1; then
+                npm install --no-package-lock
+              else
+                npm install --no-package-lock --no-save --install-links ../../dist/angular-billboard
+              fi
+              npm run build
+            )
+          done
 
       - name: Check README samples
         run: npm run check:readme

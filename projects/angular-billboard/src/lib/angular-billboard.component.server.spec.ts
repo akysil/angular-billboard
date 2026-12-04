@@ -12,7 +12,6 @@ import { AngularBillboardComponent } from './angular-billboard.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'angular-test-host',
-    standalone: true,
     template: '<angular-billboard [options]="options" />',
 })
 class HostComponent {
