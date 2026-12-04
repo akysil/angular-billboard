@@ -15,7 +15,6 @@ export interface SourceFile {
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-source-code',
-    standalone: true,
     styleUrl: './source-code.component.css',
     templateUrl: './source-code.component.html',
 })

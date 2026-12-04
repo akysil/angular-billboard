@@ -7,7 +7,6 @@ import { type Chart, type ChartOptions, line, zoom } from 'billboard.js';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'app-zoom-example',
-    standalone: true,
     templateUrl: './zoom-example.component.html',
 })
 export class ZoomExampleComponent {

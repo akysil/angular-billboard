@@ -7,7 +7,6 @@ import { bar, type ChartOptions } from 'billboard.js';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'app-bar-example',
-    standalone: true,
     templateUrl: './bar-example.component.html',
 })
 export class BarExampleComponent {

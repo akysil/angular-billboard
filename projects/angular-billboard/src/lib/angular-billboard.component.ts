@@ -19,7 +19,6 @@ import { ChartController } from './chart-controller';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'angular-billboard',
-    standalone: true,
     // A custom element is inline by default, and billboard.js would then measure an ancestor's height instead of the component's.
     styles: ':host { display: block; }',
     template: '',
@@ -43,15 +42,11 @@ export class AngularBillboardComponent {
     constructor() {
         inject(DestroyRef).onDestroy(() => this.controller.destroy());
 
-        afterNextRender(() => {
-            effect(
-                () => {
-                    const options = this.options();
+        effect((onCleanup) => {
+            const options = this.options();
+            const pendingRender = untracked(() => afterNextRender(() => this.render(options), { injector: this.injector }));
 
-                    untracked(() => this.render(options));
-                },
-                { injector: this.injector },
-            );
+            onCleanup(() => pendingRender.destroy());
         });
     }
 

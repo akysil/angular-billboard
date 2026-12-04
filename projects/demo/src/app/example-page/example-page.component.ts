@@ -8,7 +8,6 @@ import { SourceCodeComponent } from '../source-code/source-code.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgComponentOutlet, SourceCodeComponent],
     selector: 'app-example-page',
-    standalone: true,
     styleUrl: './example-page.component.css',
     templateUrl: './example-page.component.html',
 })

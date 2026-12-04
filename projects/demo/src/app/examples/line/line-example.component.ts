@@ -7,7 +7,6 @@ import { type ChartOptions, line } from 'billboard.js';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'app-line-example',
-    standalone: true,
     templateUrl: './line-example.component.html',
 })
 export class LineExampleComponent {

@@ -13,7 +13,6 @@ function series(name: string, period: number): [string, ...number[]] {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'app-canvas-example',
-    standalone: true,
     templateUrl: './canvas-example.component.html',
 })
 export class CanvasExampleComponent {

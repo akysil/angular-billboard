@@ -28,7 +28,6 @@ function sparkline(chart: number): ChartOptions {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'app-many-charts-example',
-    standalone: true,
     styleUrl: './many-charts-example.component.css',
     templateUrl: './many-charts-example.component.html',
 })

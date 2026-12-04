@@ -25,7 +25,6 @@ const OPTIONS: ChartOptions = {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AngularBillboardComponent],
     selector: 'app-themes-example',
-    standalone: true,
     templateUrl: './themes-example.component.html',
 })
 export class ThemesExampleComponent {
