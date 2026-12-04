@@ -1,5 +1,11 @@
 # Changelog
 
+## 19.0.0
+
+### Minor Changes
+
+- 933f14e: Support Angular 19. This release line requires `@angular/core` 19, and `ng add` installs with the Angular 19 schematics.
+
 ## 18.0.1
 
 ### Patch Changes
