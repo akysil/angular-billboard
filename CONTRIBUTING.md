@@ -59,10 +59,6 @@ These rules cover `scripts/` and `eslint-config/`; the rest of the repository ke
 - Never import a script folder: it runs the script *(lint for the script's own folder)*.
 - There are no unit tests here; CI lints, type-checks and runs the `check*` scripts.
 
-## Reporting bugs
-
-Use the bug report form and include a reproduction if you can. Questions about chart options belong to billboard.js.
-
 ## Code of conduct
 
 Be kind and constructive. This project follows the [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). Report unacceptable behaviour privately to the maintainer through GitHub.
