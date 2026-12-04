@@ -1,5 +1,11 @@
 # Changelog
 
+## 20.0.0
+
+### Minor Changes
+
+- 7b935cd: Support Angular 20. This release line requires `@angular/core` 20, and `ng add` installs with the Angular 20 schematics.
+
 ## 19.0.0
 
 ### Minor Changes
