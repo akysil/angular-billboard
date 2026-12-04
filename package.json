@@ -14,7 +14,7 @@
         "@analogjs/vite-plugin-angular": "^3.0.1",
         "@analogjs/vitest-angular": "^3.0.1",
         "@angular/build": "~20.3.43",
-        "@angular/cli": "~20.3.43",
+        "@angular/cli": "~22.3.0",
         "@angular/compiler-cli": "~20.3.36",
         "@angular/platform-server": "~20.3.36",
         "@angular/ssr": "~20.3.43",
