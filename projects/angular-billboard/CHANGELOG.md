@@ -1,5 +1,11 @@
 # Changelog
 
+## 18.0.1
+
+### Patch Changes
+
+- 3890a6d: Fix the README install commands for Angular 18: they now use plain `ng add angular-billboard`, which installs the release that matches the app's Angular.
+
 ## 18.0.0
 
 ### Minor Changes
