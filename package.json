@@ -26,7 +26,7 @@
         "@schematics/angular": "~20.3.43",
         "@types/node": "^22.20.7",
         "@vitest/coverage-v8": "^5.1.2",
-        "@vitest/eslint-plugin": "1.6.27",
+        "@vitest/eslint-plugin": "1.6.28",
         "angular-eslint": "^22.8.0",
         "billboard.js": "^4.1.5",
         "eslint": "^10.16.0",
