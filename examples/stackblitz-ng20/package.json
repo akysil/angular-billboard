@@ -1,0 +1,25 @@
+{
+    "dependencies": {
+        "@angular/common": "~20.3.0",
+        "@angular/compiler": "~20.3.0",
+        "@angular/core": "~20.3.0",
+        "@angular/platform-browser": "~20.3.0",
+        "angular-billboard": "^20.0.0",
+        "billboard.js": "^4.1.5",
+        "rxjs": "~7.8.0",
+        "tslib": "^2.3.0",
+        "zone.js": "~0.15.0"
+    },
+    "devDependencies": {
+        "@angular/build": "~20.3.43",
+        "@angular/cli": "~20.3.43",
+        "@angular/compiler-cli": "~20.3.0",
+        "typescript": "~5.9.3"
+    },
+    "name": "angular-billboard-stackblitz-ng20",
+    "private": true,
+    "scripts": {
+        "build": "ng build",
+        "start": "ng serve"
+    }
+}

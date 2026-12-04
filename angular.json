@@ -9,7 +9,7 @@
         "angular-billboard": {
             "architect": {
                 "build": {
-                    "builder": "@angular-devkit/build-angular:ng-packagr",
+                    "builder": "@angular/build:ng-packagr",
                     "configurations": {
                         "development": {
                             "tsConfig": "projects/angular-billboard/tsconfig.lib.json"
@@ -32,7 +32,7 @@
         "demo": {
             "architect": {
                 "build": {
-                    "builder": "@angular-devkit/build-angular:application",
+                    "builder": "@angular/build:application",
                     "configurations": {
                         "development": {
                             "extractLicenses": false,
@@ -81,7 +81,7 @@
                     }
                 },
                 "serve": {
-                    "builder": "@angular-devkit/build-angular:dev-server",
+                    "builder": "@angular/build:dev-server",
                     "configurations": {
                         "development": {
                             "buildTarget": "demo:build:development"
@@ -98,6 +98,32 @@
             "root": "projects/demo",
             "schematics": {},
             "sourceRoot": "projects/demo/src"
+        }
+    },
+    "schematics": {
+        "@schematics/angular:component": {
+            "type": "component"
+        },
+        "@schematics/angular:directive": {
+            "type": "directive"
+        },
+        "@schematics/angular:guard": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:interceptor": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:module": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:pipe": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:resolver": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:service": {
+            "type": "service"
         }
     },
     "version": 1

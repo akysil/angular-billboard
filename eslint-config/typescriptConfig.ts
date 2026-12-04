@@ -1,10 +1,8 @@
 import path from 'node:path';
 
-import angular from '@angular-eslint/eslint-plugin';
-import angularTemplate from '@angular-eslint/eslint-plugin-template';
 import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
-import type { ESLint, Linter } from 'eslint';
+import angular from 'angular-eslint';
 import { defineConfig } from 'eslint/config';
 import perfectionist from 'eslint-plugin-perfectionist';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
@@ -14,28 +12,21 @@ import tseslint from 'typescript-eslint';
 
 import { NO_CONST_IN_DESCRIBE, NO_INLINE_HTML } from './CONSTANTS';
 
-/* angular-eslint is typed for an older ESLint API; ESLint 10 runs it unchanged. */
-const angularPlugin = angular as unknown as ESLint.Plugin;
-const angularRules = angular.configs.recommended.rules as Linter.RulesRecord;
-const inlineTemplates = angularTemplate.processors['extract-inline-html'] as Linter.Processor;
-
 const sortOptions = { ignoreCase: true, order: 'asc', type: 'natural' } as const;
 
 export const typescriptConfig = defineConfig([
     {
-        extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked, tseslint.configs.stylisticTypeChecked],
+        extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked, tseslint.configs.stylisticTypeChecked, angular.configs.tsRecommended],
         files: ['**/*.ts', '**/*.mts'],
         languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: path.dirname(import.meta.dirname) } },
         plugins: {
-            '@angular-eslint': angularPlugin,
             perfectionist,
             'simple-import-sort': simpleImportSort,
             'sort-destructure-keys': sortDestructureKeys,
             tsdoc,
         },
-        processor: inlineTemplates,
+        processor: angular.processInlineTemplates,
         rules: {
-            ...angularRules,
             /* Kept from angular-eslint 17's recommended set. */
             '@angular-eslint/component-class-suffix': 'error',
             '@angular-eslint/directive-class-suffix': 'error',
