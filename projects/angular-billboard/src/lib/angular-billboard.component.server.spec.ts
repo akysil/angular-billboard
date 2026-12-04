@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, destroyPlatform } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideServerRendering, renderApplication } from '@angular/platform-server';
+import { renderApplication } from '@angular/platform-server';
+import { provideServerRendering } from '@angular/ssr';
 
 import type { ChartOptions } from 'billboard.js';
 import { bb } from 'billboard.js';

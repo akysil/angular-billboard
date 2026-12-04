@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, NgZone, provideExperimentalZonelessChangeDetection, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, NgZone, provideZonelessChangeDetection, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
 import type { Chart, ChartOptions } from 'billboard.js';
@@ -39,7 +39,7 @@ class SignalHostComponent {
 
 const CHANGE_DETECTION_MODES = [
     { name: 'with zone.js', providers: [], zoneless: false },
-    { name: 'zoneless', providers: [provideExperimentalZonelessChangeDetection()], zoneless: true },
+    { name: 'zoneless', providers: [provideZonelessChangeDetection()], zoneless: true },
 ];
 
 function chartElement(fixture: ComponentFixture<HostComponent>): HTMLElement {
