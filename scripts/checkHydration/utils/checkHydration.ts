@@ -3,10 +3,9 @@ import { spawn } from 'node:child_process';
 import { basename, join, resolve } from 'node:path';
 
 import { chromium } from 'playwright';
+import waitOn from 'wait-on';
 
-import { APP_URL, EMPTY_CHART_HOST, HYDRATED_LOG, PORT } from '../CONSTANTS';
-
-import { fetchWhenReady } from './fetchWhenReady';
+import { APP_URL, EMPTY_CHART_HOST, HYDRATED_LOG, PORT, SERVER_TIMEOUT_MS } from '../CONSTANTS';
 
 declare global {
     interface Window {
@@ -26,7 +25,8 @@ export async function checkHydration(appDir: string): Promise<string> {
     });
 
     try {
-        assert.match(await fetchWhenReady(APP_URL), EMPTY_CHART_HOST, 'The server should render an empty chart host.');
+        await waitOn({ resources: [`http-get://localhost:${PORT}/`], timeout: SERVER_TIMEOUT_MS });
+        assert.match(await (await fetch(APP_URL)).text(), EMPTY_CHART_HOST, 'The server should render an empty chart host.');
 
         const browser = await chromium.launch();
 
