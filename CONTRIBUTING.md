@@ -26,7 +26,9 @@ Use Node 22 (`.nvmrc` pins it), then install with `npm ci`.
 | Command | What it does |
 | --- | --- |
 | `npm run lint` | ESLint and Prettier over the whole workspace (`npm run lint:fix` fixes what it can) |
-| `npm test` | Unit tests with Vitest, with coverage |
+| `npm test` | Angular and schematic unit tests with coverage |
+| `npm run test:watch` | Watch Angular library and demo unit tests |
+| `npm run test:watch:schematics` | Watch `ng add` schematic unit tests |
 | `npm run build` | Builds the library and its `ng add` schematic into `dist/angular-billboard` |
 | `npm run build:demo` | Builds the demo application |
 | `npm run check:readme` | Compiles the TypeScript and HTML samples in `README.md` against the built library (run `npm run build` first) |

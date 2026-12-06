@@ -19,6 +19,7 @@ Without the CLI, run: `npm install angular-billboard@<Angular major> billboard.j
 
 | angular-billboard | Angular | Demo                                                        | StackBlitz                                                                                               |
 | ----------------- | ------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 21.x              | ^21.0.0 | [v21 demo](https://akysil.github.io/angular-billboard/v21/) | [v21 starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng21) |
 | 20.x              | ^20.0.0 | [v20 demo](https://akysil.github.io/angular-billboard/v20/) | [v20 starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng20) |
 | 19.x              | ^19.0.0 | [v19 demo](https://akysil.github.io/angular-billboard/v19/) | [v19 starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng19) |
 | 18.x              | ^18.0.0 | [v18 demo](https://akysil.github.io/angular-billboard/v18/) | [v18 starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng18) |

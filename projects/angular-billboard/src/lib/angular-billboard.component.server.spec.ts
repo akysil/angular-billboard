@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, destroyPlatform } from '@angular/core';
+import { ChangeDetectionStrategy, Component, destroyPlatform, provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication } from '@angular/platform-server';
 import { provideServerRendering } from '@angular/ssr';
@@ -32,9 +32,12 @@ describe('AngularBillboardComponent on the server', () => {
     it('renders without calling billboard.js', async () => {
         const generate = vi.spyOn(bb, 'generate');
 
-        const html = await renderApplication((context) => bootstrapApplication(HostComponent, { providers: [provideServerRendering()] }, context), {
-            document: '<html><body><angular-test-host></angular-test-host></body></html>',
-        });
+        const html = await renderApplication(
+            (context) => bootstrapApplication(HostComponent, { providers: [provideZoneChangeDetection(), provideServerRendering()] }, context),
+            {
+                document: '<html><body><angular-test-host></angular-test-host></body></html>',
+            },
+        );
 
         expect(html).toContain('<angular-billboard');
         expect(generate).not.toHaveBeenCalled();

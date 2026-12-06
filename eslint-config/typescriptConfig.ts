@@ -17,7 +17,7 @@ const sortOptions = { ignoreCase: true, order: 'asc', type: 'natural' } as const
 export const typescriptConfig = defineConfig([
     {
         extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked, tseslint.configs.stylisticTypeChecked, angular.configs.tsRecommended],
-        files: ['**/*.ts', '**/*.mts'],
+        files: ['**/*.ts'],
         languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: path.dirname(import.meta.dirname) } },
         plugins: {
             perfectionist,

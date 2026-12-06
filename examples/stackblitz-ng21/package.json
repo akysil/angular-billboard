@@ -1,0 +1,24 @@
+{
+    "dependencies": {
+        "@angular/common": "~21.2.0",
+        "@angular/compiler": "~21.2.0",
+        "@angular/core": "~21.2.0",
+        "@angular/platform-browser": "~21.2.0",
+        "angular-billboard": "^21.0.0",
+        "billboard.js": "^4.1.5",
+        "rxjs": "~7.8.0",
+        "tslib": "^2.3.0"
+    },
+    "devDependencies": {
+        "@angular/build": "~21.2.0",
+        "@angular/cli": "~21.2.0",
+        "@angular/compiler-cli": "~21.2.0",
+        "typescript": "~5.9.3"
+    },
+    "name": "angular-billboard-stackblitz-ng21",
+    "private": true,
+    "scripts": {
+        "build": "ng build",
+        "start": "ng serve"
+    }
+}

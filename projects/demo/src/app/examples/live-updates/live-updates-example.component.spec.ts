@@ -34,7 +34,7 @@ describe('LiveUpdatesExampleComponent', () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        const initial = fixture.componentInstance.options.data.columns!;
+        const initial = fixture.componentInstance.options.data?.columns;
 
         vi.advanceTimersByTime(INTERVAL * 2);
 
@@ -43,6 +43,7 @@ describe('LiveUpdatesExampleComponent', () => {
 
         const [[first], [second]] = chart.load.mock.calls;
 
+        expect(initial).toBeDefined();
         expect(first.columns.map(([name]) => name)).toEqual(SERIES);
         expect(first.columns).not.toEqual(initial);
         expect(second.columns).not.toEqual(first.columns);
