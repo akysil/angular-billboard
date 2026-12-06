@@ -89,6 +89,14 @@ jobs:
           npx ng build
           grep -q '\.bb' dist/consumer/browser/styles-*.css
 
+      # A development build logs hydration results and mismatches.
+      - name: Check hydration
+        run: |
+          cp -r e2e/hydration/src/. "$RUNNER_TEMP/consumer/src/"
+          (cd "$RUNNER_TEMP/consumer" && npx ng build --configuration development)
+          npx playwright install --with-deps chromium
+          npx tsx scripts/checkHydration "$RUNNER_TEMP/consumer"
+
       - name: Check README samples
         run: npm run check:readme
 
