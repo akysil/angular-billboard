@@ -1,5 +1,11 @@
 # Changelog
 
+## 21.0.0
+
+### Minor Changes
+
+- b7a5637: Add support for Angular 21, including an Angular 21 StackBlitz starter.
+
 ## 20.0.1
 
 ### Patch Changes
