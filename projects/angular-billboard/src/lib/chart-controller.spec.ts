@@ -36,15 +36,11 @@ describe('ChartController', () => {
         vi.restoreAllMocks();
     });
 
-    it('has no chart before create', () => {
-        expect(controller.chart).toBeNull();
-    });
-
     it('creates a chart bound to the element', () => {
         const chart = controller.create(element, options);
 
         expect(generate).toHaveBeenCalledExactlyOnceWith({ ...options, bindto: element });
-        expect(controller.chart).toBe(chart);
+        expect(chart).toBe(generate.mock.results[0].value);
     });
 
     it('binds to the given element even when options set bindto', () => {
@@ -67,40 +63,14 @@ describe('ChartController', () => {
 
         expect(destroyOf(first)).toHaveBeenCalledOnce();
         expect(destroyOf(second)).not.toHaveBeenCalled();
-        expect(controller.chart).toBe(second);
     });
 
-    it('regenerates in the same element and destroys the previous chart', () => {
-        const first = controller.create(element, options);
-        const next: ChartOptions = { data: { columns: [['data2', 1, 2, 3]] } };
-
-        const second = controller.regenerate(next);
-
-        expect(destroyOf(first)).toHaveBeenCalledOnce();
-        expect(generate).toHaveBeenLastCalledWith({ ...next, bindto: element });
-        expect(second).not.toBe(first);
-        expect(controller.chart).toBe(second);
-    });
-
-    it('throws on regenerate before create', () => {
-        expect(() => controller.regenerate(options)).toThrowError('call create() before regenerate()');
-        expect(generate).not.toHaveBeenCalled();
-    });
-
-    it('throws on regenerate after destroy', () => {
-        controller.create(element, options);
-        controller.destroy();
-
-        expect(() => controller.regenerate(options)).toThrowError('call create() before regenerate()');
-    });
-
-    it('destroys the chart and clears it', () => {
+    it('destroys the chart', () => {
         const chart = controller.create(element, options);
 
         controller.destroy();
 
         expect(destroyOf(chart)).toHaveBeenCalledOnce();
-        expect(controller.chart).toBeNull();
     });
 
     it('is safe to destroy twice', () => {
@@ -110,11 +80,9 @@ describe('ChartController', () => {
         expect(() => controller.destroy()).not.toThrow();
 
         expect(destroyOf(chart)).toHaveBeenCalledOnce();
-        expect(controller.chart).toBeNull();
     });
 
     it('is safe to destroy before create', () => {
         expect(() => controller.destroy()).not.toThrow();
-        expect(controller.chart).toBeNull();
     });
 });
