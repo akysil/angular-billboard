@@ -1,13 +1,12 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { major as majorOf, prerelease, valid } from 'semver';
-
 import type { ReleasePlan } from '../models';
 
 import { angularMajor } from './angularMajor';
 import { distTag } from './distTag';
 import { readLibrary } from './readLibrary';
+import { stableVersionMajor } from './stableVersionMajor';
 import { tagExists } from './tagExists';
 
 const CHANGESET_DIR = '.changeset';
@@ -24,11 +23,7 @@ export function planRelease(root: string, branch: string): ReleasePlan {
 
     const { version } = readLibrary(root);
 
-    if (valid(version) !== version || prerelease(version)) {
-        throw new Error(`Version ${version} is not a stable version like 20.0.1; releases publish only those.`);
-    }
-
-    const major = majorOf(version);
+    const major = stableVersionMajor(version);
     const tag = `v${version}`;
 
     if (major !== angular) {

@@ -1,14 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { posix } from 'node:path';
 
-import { major as majorOf, prerelease, valid } from 'semver';
-
 import type { LibraryPackage, ReleasePlan } from '../models';
 
 import { angularMajor } from './angularMajor';
 import { distTag } from './distTag';
 import { git } from './git';
 import { isAncestor } from './isAncestor';
+import { stableVersionMajor } from './stableVersionMajor';
 import { tagExists } from './tagExists';
 
 const GIT_LIBRARY_DIR = posix.join('projects', 'angular-billboard');
@@ -29,11 +28,7 @@ export function planTag(root: string, branch: string, tag: string): ReleasePlan 
 
     const { version } = JSON.parse(git(root, 'show', `${tag}:${GIT_PACKAGE_FILE}`)) as LibraryPackage;
 
-    if (valid(version) !== version || prerelease(version)) {
-        throw new Error(`Version ${version} is not a stable version like 20.0.1; releases publish only those.`);
-    }
-
-    const major = majorOf(version);
+    const major = stableVersionMajor(version);
 
     if (tag !== `v${version}`) {
         throw new Error(`Tag ${tag} holds version ${version}.`);
