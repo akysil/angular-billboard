@@ -78,6 +78,17 @@ jobs:
             )
           done
 
+      # Runs outside the workspace, whose own Angular CLI would otherwise take over.
+      - name: Check ng add
+        working-directory: ${{ runner.temp }}
+        run: |
+          npx --yes "@angular/cli@$(node -p "require('$GITHUB_WORKSPACE/node_modules/@angular/cli/package.json').version")" new ng-add-app --defaults --skip-git --skip-tests --ssr=false
+          cd ng-add-app
+          npx ng add "$LIBRARY_TARBALL" --skip-confirmation
+          npm ls angular-billboard billboard.js
+          npx ng build
+          grep -q '\.bb' dist/ng-add-app/browser/styles-*.css
+
       - name: Check README samples
         run: npm run check:readme
 
