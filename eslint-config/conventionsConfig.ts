@@ -28,6 +28,7 @@ export const conventionsConfig = defineConfig([
     },
     {
         files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/index.ts`),
+        ignores: ['scripts/*/index.ts'],
         rules: {
             'no-restricted-syntax': ['error', NO_INLINE_HTML, INDEX_EXPORT_ALL_ONLY, INDEX_SIBLINGS_ONLY],
         },

@@ -52,15 +52,14 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 These rules cover `scripts/` and `eslint-config/`; the rest of the repository keeps kebab-case. `npm run lint` enforces those marked *(lint)*; review checks the rest.
 
 - A script with no helpers is one file, `scripts/<name>.ts`. Otherwise it is a folder, `scripts/<name>/`, with:
-    - `<name>.ts`, an entry point that calls `main` and sets the exit code;
-    - `index.ts`, holding only `export * from './<name>';`, so `tsx scripts/<name>` runs either form;
+    - `index.ts`, the executable entry point, so `tsx scripts/<name>` runs either form;
     - `CONSTANTS.ts`, `utils/` for functions (`main` included), `models/` for types, and any `templates/`.
 - Code shared by scripts goes in `scripts/CONSTANTS.ts`, `scripts/utils/` and `scripts/models/`.
 - `eslint-config/` follows the same layout. Its `CONSTANTS.ts` holds every custom `no-restricted-syntax` and `no-restricted-imports` entry.
 - Folders are camelCase; file names are letters and digits *(lint)*.
 - Every file but `index.ts`, `CONSTANTS.ts` and entry points exports one symbol *(lint)*, named exactly like its file: `ReleasePlan.ts`, `parseVersion.ts`.
 - Exported UPPER_SNAKE_CASE constants live only in `CONSTANTS.ts` *(lint)*; a constant one file uses stays unexported there.
-- An `index.ts` holds only `export * from './<file>';` lines *(lint)*. Code outside a folder imports its `index.ts`; code inside imports siblings directly, so barrels never form cycles.
+- A barrel `index.ts` holds only `export * from './<file>';` lines *(lint)*. Code outside a folder imports its `index.ts`; code inside imports siblings directly, so barrels never form cycles.
 - Never import a script folder: it runs the script *(lint for the script's own folder)*.
 - There are no unit tests here; CI lints, type-checks and runs the `check*` scripts.
 

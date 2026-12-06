@@ -23,7 +23,7 @@ export const CONSTANT_OUTSIDE_CONSTANTS = {
 };
 
 export const INDEX_EXPORT_ALL_ONLY = {
-    message: "An index.ts holds only `export * from './fileName';` lines.",
+    message: "A barrel index.ts holds only `export * from './fileName';` lines.",
     selector: 'Program > :not(ExportAllDeclaration[exportKind="value"])',
 };
 
