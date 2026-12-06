@@ -1,5 +1,16 @@
 # Changelog
 
+## 22.0.0
+
+### Minor Changes
+
+- 267ca42: Add support for Angular 22, with an Angular 22 StackBlitz starter.
+
+### Patch Changes
+
+- 9101785: Declare the library's public exports explicitly. The package continues to export `AngularBillboardComponent` from `angular-billboard`.
+- bcc1c8c: Use the library's declared billboard.js peer dependency range when `ng add` installs billboard.js into a fresh app.
+
 ## 21.0.0
 
 ### Minor Changes
