@@ -21,7 +21,7 @@ Releases are made with [Changesets](https://github.com/changesets/changesets). A
 
 ## Development
 
-Use Node 22 (`.nvmrc` pins it), then install with `npm ci`.
+Use the Node version pinned in `.nvmrc`, then install with `npm ci`.
 
 | Command | What it does |
 | --- | --- |

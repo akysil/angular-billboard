@@ -1,0 +1,24 @@
+{
+    "dependencies": {
+        "@angular/common": "~22.3.0",
+        "@angular/compiler": "~22.3.0",
+        "@angular/core": "~22.3.0",
+        "@angular/platform-browser": "~22.3.0",
+        "angular-billboard": "^22.0.0",
+        "billboard.js": "^4.1.5",
+        "rxjs": "~7.8.0",
+        "tslib": "^2.3.0"
+    },
+    "devDependencies": {
+        "@angular/build": "~22.3.0",
+        "@angular/cli": "~22.3.0",
+        "@angular/compiler-cli": "~22.3.0",
+        "typescript": "~6.0.0"
+    },
+    "name": "angular-billboard-stackblitz-ng22",
+    "private": true,
+    "scripts": {
+        "build": "ng build",
+        "start": "ng serve"
+    }
+}
