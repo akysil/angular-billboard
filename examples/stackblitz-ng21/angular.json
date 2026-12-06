@@ -18,7 +18,6 @@
                         "browser": "src/main.ts",
                         "index": "src/index.html",
                         "outputPath": "dist",
-                        "polyfills": ["zone.js"],
                         "styles": ["node_modules/billboard.js/dist/billboard.css"],
                         "tsConfig": "tsconfig.json"
                     }

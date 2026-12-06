@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, provideZoneChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 
 import { AngularBillboardComponent } from 'angular-billboard';
@@ -25,4 +25,4 @@ class AppComponent {
     };
 }
 
-void bootstrapApplication(AppComponent, { providers: [provideZoneChangeDetection()] });
+void bootstrapApplication(AppComponent);

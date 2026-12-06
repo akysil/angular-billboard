@@ -69,7 +69,8 @@
         "release:version": "changeset version && tsx scripts/release align && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
         "start": "ng serve demo",
         "test": "ng test demo --watch=false --coverage && vitest run --coverage",
-        "test:watch": "ng test demo --watch --coverage"
+        "test:watch": "ng test demo --watch --coverage",
+        "test:watch:schematics": "vitest --coverage"
     },
     "workspaces": [
         "projects/angular-billboard"
