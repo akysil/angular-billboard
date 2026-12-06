@@ -1,12 +1,12 @@
 {
     "compilerOptions": {
+        "lib": ["ES2022", "dom", "dom.iterable"],
         "outDir": "./out-tsc/spec",
         "paths": {
             "angular-billboard": ["./projects/angular-billboard/src/public-api.ts"]
         },
-        "types": []
+        "types": ["node"]
     },
     "extends": "./tsconfig.json",
-    "files": ["test-setup.ts"],
-    "include": ["projects/**/*.spec.ts", "projects/**/*.d.ts"]
+    "include": ["projects/angular-billboard/src/**/*.spec.ts", "projects/demo/src/**/*.spec.ts", "projects/**/*.d.ts"]
 }

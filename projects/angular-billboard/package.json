@@ -4,9 +4,9 @@
         "url": "https://github.com/akysil/angular-billboard/issues"
     },
     "dependencies": {
-        "@angular-devkit/core": "^20.0.0",
-        "@angular-devkit/schematics": "^20.0.0",
-        "@schematics/angular": "^20.0.0",
+        "@angular-devkit/core": "^21.0.0",
+        "@angular-devkit/schematics": "^21.0.0",
+        "@schematics/angular": "^21.0.0",
         "tslib": "^2.3.0"
     },
     "description": "billboard.js for Angular",
@@ -22,7 +22,7 @@
         "save": "dependencies"
     },
     "peerDependencies": {
-        "@angular/core": "^20.0.0",
+        "@angular/core": "^21.0.0",
         "billboard.js": "^4.0.0"
     },
     "repository": {

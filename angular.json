@@ -53,6 +53,9 @@
                                 }
                             ],
                             "outputHashing": "all"
+                        },
+                        "test": {
+                            "externalDependencies": ["node:fs"]
                         }
                     },
                     "defaultConfiguration": "production",
@@ -91,6 +94,23 @@
                         }
                     },
                     "defaultConfiguration": "development"
+                },
+                "test": {
+                    "builder": "@angular/build:unit-test",
+                    "options": {
+                        "buildTarget": "demo:build:development,test",
+                        "coverageExclude": ["**/*.spec.ts"],
+                        "coverageInclude": ["projects/angular-billboard/src/**/*.ts"],
+                        "coverageReporters": ["text", "html", "lcov"],
+                        "coverageThresholds": {
+                            "branches": 100,
+                            "functions": 100,
+                            "lines": 100,
+                            "statements": 100
+                        },
+                        "include": ["**/*.spec.ts", "../../angular-billboard/src/**/*.spec.ts"],
+                        "tsConfig": "tsconfig.spec.json"
+                    }
                 }
             },
             "prefix": "app",

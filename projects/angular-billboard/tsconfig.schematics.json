@@ -13,5 +13,5 @@
         "types": []
     },
     "exclude": ["schematics/**/*.spec.ts"],
-    "include": ["schematics/**/*.ts"]
+    "include": ["schematics/**/*.ts", "schematics/**/*.cts"]
 }
