@@ -2,7 +2,7 @@
     "schematics": {
         "ng-add": {
             "description": "Adds billboard.js and its stylesheet to an Angular application.",
-            "factory": "./ng-add/index.cjs#ngAdd",
+            "factory": "./ng-add/index#ngAdd",
             "schema": "./ng-add/schema.json"
         }
     }

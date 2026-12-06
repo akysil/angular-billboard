@@ -1,11 +1,10 @@
 import type { ViteUserConfig } from 'vitest/config';
 
 export default {
-    esbuild: { include: /\.(?:[cm]?ts|[jt]sx)$/ },
     test: {
         coverage: {
             exclude: ['**/*.spec.ts'],
-            include: ['projects/angular-billboard/schematics/**/*.{ts,cts}'],
+            include: ['projects/angular-billboard/schematics/**/*.ts'],
             provider: 'v8',
             reporter: ['text', 'html', 'lcov'],
             reportsDirectory: 'coverage/schematics',

@@ -8,7 +8,7 @@ import type { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { SchematicTestRunner } from '@angular-devkit/schematics/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET, BILLBOARD_VERSION, ngAdd } from './index.cjs';
+import { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET, BILLBOARD_VERSION, ngAdd } from './index';
 import type { Schema } from './schema';
 
 const APP = 'chart-app';

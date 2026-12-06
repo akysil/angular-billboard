@@ -31,5 +31,6 @@
     },
     "schematics": "./schematics/collection.json",
     "sideEffects": false,
+    "type": "commonjs",
     "version": "20.0.1"
 }
