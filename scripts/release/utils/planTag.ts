@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { posix } from 'node:path';
 
-import { parseVersion } from '../../utils';
+import { major as majorOf } from 'semver';
+
 import type { LibraryPackage, ReleasePlan } from '../models';
 
 import { angularMajor } from './angularMajor';
@@ -27,7 +28,7 @@ export function planTag(root: string, branch: string, tag: string): ReleasePlan 
     }
 
     const { version } = JSON.parse(git(root, 'show', `${tag}:${GIT_PACKAGE_FILE}`)) as LibraryPackage;
-    const [major] = parseVersion(version);
+    const major = majorOf(version);
 
     if (tag !== `v${version}`) {
         throw new Error(`Tag ${tag} holds version ${version}.`);

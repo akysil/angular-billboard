@@ -36,6 +36,7 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 ## Conventions
 
 - Names and types explain the code; comment only what they can't, usually why.
+- Reuse before writing: take what Angular, billboard.js, Node or an established npm package already provides, and write a helper only when none fits. Scripts and tooling add packages as devDependencies; the library takes no new runtime dependencies.
 - Name a branch `<issue>-<short-slug>`, e.g. `95-node24-actions`; `gh issue develop <issue> --name <branch>` creates it linked to the issue.
 - Start every `ts` and `html` code block in `README.md` with a file path of the matching extension, like `` ```ts src/app/chart.component.ts ``, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
 - Write scripts in TypeScript, laid out as below and run with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.

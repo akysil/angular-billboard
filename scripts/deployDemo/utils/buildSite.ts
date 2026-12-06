@@ -1,7 +1,8 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { compareVersions, parseVersion } from '../../utils';
+import { gt, major as majorOf, SemVer } from 'semver';
+
 import type { ReleaseDemo, SiteLine } from '../models';
 
 import { renderIndex } from './renderIndex';
@@ -11,10 +12,10 @@ export function buildSite(releases: ReleaseDemo[], site: string): SiteLine[] {
     const latest = new Map<number, ReleaseDemo>();
 
     for (const release of releases) {
-        const [major] = parseVersion(release.version);
-        const [angularMajor] = parseVersion(release.angular);
+        const major = majorOf(release.version);
+        const angularMajor = majorOf(release.angular);
 
-        parseVersion(release.billboard);
+        new SemVer(release.billboard);
 
         if (major !== angularMajor) {
             throw new Error(`Version ${release.version} does not match Angular ${release.angular}: the major versions must be equal.`);
@@ -22,7 +23,7 @@ export function buildSite(releases: ReleaseDemo[], site: string): SiteLine[] {
 
         const current = latest.get(major);
 
-        if (!current || compareVersions(release.version, current.version) > 0) {
+        if (!current || gt(release.version, current.version)) {
             latest.set(major, release);
         }
     }

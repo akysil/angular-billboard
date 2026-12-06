@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { escapeHtml } from './escapeHtml';
+import escapeHtml from 'escape-html';
 
 /** Replaces each `{{name}}` placeholder: `text` values escaped, `html` values as they are. */
 export function fillTemplate(name: string, text: Record<string, string>, html: Record<string, string> = {}): string {

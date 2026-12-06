@@ -1,7 +1,8 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { parseVersion } from '../../utils';
+import { major as majorOf } from 'semver';
+
 import type { ReleasePlan } from '../models';
 
 import { angularMajor } from './angularMajor';
@@ -22,7 +23,7 @@ export function planRelease(root: string, branch: string): ReleasePlan {
     }
 
     const { version } = readLibrary(root);
-    const [major] = parseVersion(version);
+    const major = majorOf(version);
     const tag = `v${version}`;
 
     if (major !== angular) {

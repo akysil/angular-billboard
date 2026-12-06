@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { parseVersion } from '../../utils';
+import { major as majorOf } from 'semver';
+
 import { LIBRARY_DIR } from '../CONSTANTS';
 
 import { angularMajor } from './angularMajor';
@@ -17,7 +18,7 @@ const CHANGELOG_FILE = join(LIBRARY_DIR, 'CHANGELOG.md');
 export function alignVersion(root: string): string {
     const library = readLibrary(root);
     const { version } = library;
-    const [major] = parseVersion(version);
+    const major = majorOf(version);
     const angular = angularMajor(root);
 
     if (major > angular) {
