@@ -9,11 +9,13 @@ Start with the oldest [open issue that is not blocked and not assigned](https://
 ## Workflow
 
 1. Open or pick an issue first, so the change is agreed before you write it.
-2. Open a pull request against `main`.
+2. Open a pull request against `main`, or against `vN.x` to backport a fix to an older release line.
 3. Add or update tests. CI must pass before merging.
 4. If the change affects the published package, add a changeset with `npx changeset` and commit the generated file in `.changeset/`. Pick `patch` for fixes and `minor` for features, never `major`: the major version always equals the Angular major version of the release line. Docs, demo and tooling changes need no changeset.
 
 ## Releases
+
+Each Angular major is a release line. `main` carries the newest; an older line gets a `vN.x` maintenance branch only when a fix for it is needed. A maintainer creates it from that line's latest release tag `vN.x.y`. To backport a fix, ask on its issue for the branch if it doesn't exist yet, then open the pull request against it.
 
 Releases are made with [Changesets](https://github.com/changesets/changesets). After changesets land on `main` or a `vN.x` branch, a "version packages" pull request collects them, bumps the version and updates `projects/angular-billboard/CHANGELOG.md`. Merging that pull request publishes the version to npm, under `latest` from `main` or `ngN` from a `vN.x` branch, then tags the release `vN.x.y` and creates a GitHub Release with the built demo attached. The demo site is then rebuilt from the demos attached to the GitHub Releases: the newest version of each major at `vN/`. Older demos stay downloadable from their GitHub Releases. The "Deploy demo" workflow can also be run by hand to rebuild it.
 
