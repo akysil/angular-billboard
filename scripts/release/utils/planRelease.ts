@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { major as majorOf, prerelease } from 'semver';
+import { major as majorOf, prerelease, valid } from 'semver';
 
 import type { ReleasePlan } from '../models';
 
@@ -24,8 +24,8 @@ export function planRelease(root: string, branch: string): ReleasePlan {
 
     const { version } = readLibrary(root);
 
-    if (prerelease(version)) {
-        throw new Error(`Version ${version} is a prerelease; releases publish stable versions only.`);
+    if (valid(version) !== version || prerelease(version)) {
+        throw new Error(`Version ${version} is not a stable version like 20.0.1; releases publish only those.`);
     }
 
     const major = majorOf(version);
