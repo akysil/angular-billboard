@@ -32,5 +32,5 @@
     "schematics": "./schematics/collection.json",
     "sideEffects": false,
     "type": "commonjs",
-    "version": "20.0.1"
+    "version": "21.0.0"
 }
