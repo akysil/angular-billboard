@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { posix } from 'node:path';
 
-import { major as majorOf } from 'semver';
+import { major as majorOf, prerelease } from 'semver';
 
 import type { LibraryPackage, ReleasePlan } from '../models';
 
@@ -28,6 +28,11 @@ export function planTag(root: string, branch: string, tag: string): ReleasePlan 
     }
 
     const { version } = JSON.parse(git(root, 'show', `${tag}:${GIT_PACKAGE_FILE}`)) as LibraryPackage;
+
+    if (prerelease(version)) {
+        throw new Error(`Version ${version} is a prerelease; releases publish stable versions only.`);
+    }
+
     const major = majorOf(version);
 
     if (tag !== `v${version}`) {
