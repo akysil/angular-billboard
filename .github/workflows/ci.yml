@@ -55,17 +55,26 @@ jobs:
       - name: Build library
         run: npm run build
 
-      # A starter whose angular-billboard range isn't on npm yet installs this build as npm would, not as a symlink.
+      - name: Pack library
+        run: |
+          tarball=$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --loglevel=error)
+          echo "LIBRARY_TARBALL=$RUNNER_TEMP/$tarball" >> "$GITHUB_ENV"
+
+      # The current line's starter installs the packed build; older starters install their published release.
       - name: Build the StackBlitz starters
         run: |
+          current="examples/stackblitz-ng$(node -p "require('@angular/core/package.json').version.split('.')[0]")/"
+          if [ ! -d "$current" ]; then
+            echo "::error::Add the starter for the workspace's Angular line: $current"
+            exit 1
+          fi
           for starter in examples/stackblitz-ng*/; do
             (
               cd "$starter"
-              range=$(node -p "require('./package.json').dependencies['angular-billboard']")
-              if npm view "angular-billboard@$range" version > /dev/null 2>&1; then
-                npm install --no-package-lock
+              if [ "$starter" = "$current" ]; then
+                npm install --no-package-lock --no-save "$LIBRARY_TARBALL"
               else
-                npm install --no-package-lock --no-save --install-links ../../dist/angular-billboard
+                npm install --no-package-lock
               fi
               npm run build
             )
