@@ -56,7 +56,9 @@ jobs:
         run: npm run build
 
       - name: Pack library
-        run: echo "LIBRARY_TARBALL=$RUNNER_TEMP/$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --silent)" >> "$GITHUB_ENV"
+        run: |
+          tarball=$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --loglevel=error)
+          echo "LIBRARY_TARBALL=$RUNNER_TEMP/$tarball" >> "$GITHUB_ENV"
 
       # The current line's starter installs the packed build; older starters install their published release.
       - name: Build the StackBlitz starters
