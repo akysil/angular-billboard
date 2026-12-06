@@ -52,7 +52,7 @@ export async function checkHydration(appDir: string): Promise<string> {
 
             assert.ok(
                 logs.some((log) => HYDRATED_LOG.test(log)),
-                'Angular should report the hydration.',
+                'Angular should hydrate every component.',
             );
             assert.deepEqual(errors, [], 'The page should log no errors.');
         } finally {
