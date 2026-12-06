@@ -130,15 +130,20 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Read package name
+        run: |
+          name=$(node -p "require('./projects/angular-billboard/package.json').name")
+          echo "PACKAGE_NAME=$name" >> "$GITHUB_ENV"
+
       - name: Check npm
         id: npm
         run: |
-          if npm view "angular-billboard@${VERSION}" version > /dev/null 2>&1; then
+          if npm view "$PACKAGE_NAME@$VERSION" version > /dev/null 2>&1; then
             if [[ "$MODE" == publish ]]; then
-              echo "::error::angular-billboard ${VERSION} is already on npm."
+              echo "::error::$PACKAGE_NAME ${VERSION} is already on npm."
               exit 1
             fi
-            echo "::notice::angular-billboard ${VERSION} is already on npm, skipping publish."
+            echo "::notice::$PACKAGE_NAME ${VERSION} is already on npm, skipping publish."
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -147,7 +152,7 @@ jobs:
       - name: Check dist-tag
         if: steps.npm.outputs.published != 'true'
         run: |
-          tags=$(npm view angular-billboard dist-tags --json)
+          tags=$(npm view "$PACKAGE_NAME" dist-tags --json)
           current=$(jq --raw-output --arg tag "$DIST_TAG" '.[$tag] // "none"' <<< "$tags")
           npx tsx scripts/release check-dist-tag "$VERSION" "$current"
 
@@ -168,12 +173,17 @@ jobs:
           fi
 
       - name: Pack
+        id: pack
         if: steps.npm.outputs.published != 'true'
-        run: npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP"
+        run: |
+          tarball=$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --loglevel=error)
+          echo "tarball=$RUNNER_TEMP/$tarball" >> "$GITHUB_OUTPUT"
 
       - name: Publish
         if: steps.npm.outputs.published != 'true'
-        run: npm publish "${RUNNER_TEMP}/angular-billboard-${VERSION}.tgz" --tag "$DIST_TAG"
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: npm publish "$TARBALL" --tag "$DIST_TAG"
 
   release:
     name: GitHub Release
