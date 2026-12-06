@@ -2,11 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import type { JsonObject } from '@angular-devkit/core';
+import { type JsonObject, logging } from '@angular-devkit/core';
 import type { Tree } from '@angular-devkit/schematics';
 import type { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { SchematicTestRunner } from '@angular-devkit/schematics/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET, BILLBOARD_VERSION, ngAdd } from './index';
 import type { Schema } from './schema';
@@ -17,6 +17,7 @@ const APP_STYLESHEET = `projects/${APP}/src/styles.css`;
 const PINNED_VERSION = '4.1.5';
 const SCHEMATIC_RUNTIME = ['@angular-devkit/core', '@angular-devkit/schematics', '@schematics/angular'];
 const LIBRARY_MANIFEST = fileURLToPath(new URL('../../package.json', import.meta.url));
+const NOT_INJECTED = { bundleName: 'billboard', inject: false, input: BILLBOARD_STYLESHEET };
 const runner = new SchematicTestRunner('angular-billboard', fileURLToPath(new URL('../collection.json', import.meta.url)));
 
 interface Target {
@@ -72,6 +73,10 @@ describe('ng-add', () => {
         tree = await createWorkspace();
     });
 
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('adds billboard.js to the dependencies', async () => {
         const result = await runNgAdd(tree, { project: APP });
 
@@ -103,6 +108,16 @@ describe('ng-add', () => {
         const result = await runNgAdd(tree, { project: APP });
 
         expect(readBuild(result)?.options?.['styles']).toEqual([entry, APP_STYLESHEET]);
+    });
+
+    it('warns and keeps the styles unchanged when the stylesheet is not injected', async () => {
+        const warn = vi.spyOn(logging.Logger.prototype, 'warn');
+        updateBuild(tree, (build) => ({ ...build, options: { ...build.options, styles: [NOT_INJECTED] } }));
+
+        const result = await runNgAdd(tree, { project: APP });
+
+        expect(readBuild(result)?.options?.['styles']).toEqual([NOT_INJECTED]);
+        expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(`${BILLBOARD_STYLESHEET} is in the build options of "${APP}" with "inject": false`));
     });
 
     it('adds the stylesheet to configurations that override the styles', async () => {

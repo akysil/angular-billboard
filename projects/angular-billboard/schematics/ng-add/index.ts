@@ -1,4 +1,4 @@
-import { isJsonObject, type JsonValue } from '@angular-devkit/core';
+import { isJsonObject, type JsonValue, type logging } from '@angular-devkit/core';
 import { chain, type Rule, SchematicsException } from '@angular-devkit/schematics';
 import { addDependency, ExistingBehavior, updateWorkspace } from '@schematics/angular/utility';
 
@@ -13,33 +13,39 @@ export function ngAdd(options: Schema): Rule {
 }
 
 function addStylesheet({ project: projectName }: Schema): Rule {
-    return updateWorkspace((workspace) => {
-        if (!projectName) {
-            throw new SchematicsException('Choose the application to set up with --project.');
-        }
-        const project = workspace.projects.get(projectName);
-        if (project?.extensions['projectType'] !== 'application') {
-            throw new SchematicsException(`"${projectName}" is not an application in this workspace.`);
-        }
-        const build = project.targets.get('build');
-        if (!build) {
-            throw new SchematicsException(`"${projectName}" has no build target.`);
-        }
-        build.options ??= {};
-        appendStylesheet(build.options);
-        // A configuration's own `styles` replaces the target's, so it needs the stylesheet too.
-        for (const configuration of Object.values(build.configurations ?? {})) {
-            if (Array.isArray(configuration?.['styles'])) {
-                appendStylesheet(configuration);
+    return (_tree, { logger }) =>
+        updateWorkspace((workspace) => {
+            if (!projectName) {
+                throw new SchematicsException('Choose the application to set up with --project.');
             }
-        }
-    });
+            const project = workspace.projects.get(projectName);
+            if (project?.extensions['projectType'] !== 'application') {
+                throw new SchematicsException(`"${projectName}" is not an application in this workspace.`);
+            }
+            const build = project.targets.get('build');
+            if (!build) {
+                throw new SchematicsException(`"${projectName}" has no build target.`);
+            }
+            build.options ??= {};
+            appendStylesheet(build.options, `the build options of "${projectName}"`, logger);
+            // A configuration's own `styles` replaces the target's, so it needs the stylesheet too.
+            for (const [name, configuration] of Object.entries(build.configurations ?? {})) {
+                if (Array.isArray(configuration?.['styles'])) {
+                    appendStylesheet(configuration, `the "${name}" build configuration of "${projectName}"`, logger);
+                }
+            }
+        });
 }
 
-function appendStylesheet(options: Record<string, JsonValue | undefined>): void {
+function appendStylesheet(options: Record<string, JsonValue | undefined>, location: string, logger: logging.LoggerApi): void {
     const { styles } = options;
     const entries = Array.isArray(styles) ? styles : [];
-    if (!entries.some((entry) => (isJsonObject(entry) ? entry['input'] : entry) === BILLBOARD_STYLESHEET)) {
+    const existing = entries.find((entry) => (isJsonObject(entry) ? entry['input'] : entry) === BILLBOARD_STYLESHEET);
+    if (existing === undefined) {
         options['styles'] = [...entries, BILLBOARD_STYLESHEET];
+    } else if (isJsonObject(existing) && existing['inject'] === false) {
+        logger.warn(
+            `${BILLBOARD_STYLESHEET} is in ${location} with "inject": false, so Angular leaves it out of the page. Load that bundle yourself or remove "inject": false.`,
+        );
     }
 }
