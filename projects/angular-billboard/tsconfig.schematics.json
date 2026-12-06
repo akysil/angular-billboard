@@ -2,8 +2,8 @@
     "compilerOptions": {
         "declaration": false,
         "lib": ["ES2022"],
-        "module": "CommonJS",
-        "moduleResolution": "node",
+        "module": "Node16",
+        "moduleResolution": "Node16",
         "outDir": "../../dist/angular-billboard/schematics",
         "rootDir": "schematics",
         "skipLibCheck": true,

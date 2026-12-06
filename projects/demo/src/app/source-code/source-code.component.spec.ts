@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -17,7 +17,7 @@ describe('SourceCodeComponent', () => {
     });
 
     it('shows the files that loaded and marks the ones that failed', async () => {
-        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+        TestBed.configureTestingModule({ providers: [provideHttpClient(withFetch()), provideHttpClientTesting()] });
         const fixture = TestBed.createComponent(SourceCodeComponent);
         fixture.componentRef.setInput('files', [LOADED, MISSING]);
         fixture.detectChanges();

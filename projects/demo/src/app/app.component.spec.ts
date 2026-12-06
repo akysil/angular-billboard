@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import { Location } from '@angular/common';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -41,7 +41,7 @@ describe('AppComponent', () => {
     beforeEach(async () => {
         vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
         generate = vi.spyOn(bb, 'generate').mockReturnValue(FAKE_CHART);
-        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes, withComponentInputBinding())] });
+        TestBed.configureTestingModule({ providers: [provideHttpClient(withFetch()), provideHttpClientTesting(), provideRouter(routes, withComponentInputBinding())] });
         harness = await RouterTestingHarness.create();
         http = TestBed.inject(HttpTestingController);
     });
