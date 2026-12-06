@@ -1,13 +1,9 @@
 import { posix } from 'node:path';
 
 /** Validates the path of a compiled fence and adds it to `paths`. */
-export function samplePath(
-    [path, ...extra]: string[],
-    { compiled, fence, language, where }: { compiled: string; fence: string; language: string; where: string },
-    paths: Set<string>,
-): string {
+export function samplePath([path, ...extra]: string[], { compiled, language, where }: { compiled: string; language: string; where: string }, paths: Set<string>): string {
     if (!path || extra.length > 0) {
-        throw new Error(`The ${language} sample at ${where} needs exactly one file path after its language, like ${fence}${language} src/app/chart.component.${compiled}.`);
+        throw new Error(`The ${language} sample at ${where} needs exactly one file path after its language, like \`\`\`${language} src/app/chart.component.${compiled}.`);
     }
     if (path.includes('\\')) {
         throw new Error(`Sample path ${path} at ${where} must use forward slashes.`);

@@ -11,5 +11,5 @@ export function renderIndex(lines: SiteLine[]): string {
         return fillTemplate('line', { billboard, billboardMajor: String(billboardMajor), line: `v${major}`, major: String(major), version });
     });
 
-    return `${fillTemplate('index', {}, { rows: rows.join('\n') })}\n`;
+    return `${fillTemplate('index', { rows: rows.join('\n') })}\n`;
 }
