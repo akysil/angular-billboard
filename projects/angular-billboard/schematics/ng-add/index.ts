@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { isJsonObject, type JsonValue, type logging } from '@angular-devkit/core';
 import { chain, type Rule, SchematicsException } from '@angular-devkit/schematics';
 import { addDependency, ExistingBehavior, updateWorkspace } from '@schematics/angular/utility';
@@ -5,11 +8,12 @@ import { addDependency, ExistingBehavior, updateWorkspace } from '@schematics/an
 import type { Schema } from './schema';
 
 export const BILLBOARD_PACKAGE = 'billboard.js';
-export const BILLBOARD_VERSION = '^4.0.0';
 export const BILLBOARD_STYLESHEET = 'node_modules/billboard.js/dist/billboard.css';
 
 export function ngAdd(options: Schema): Rule {
-    return chain([addDependency(BILLBOARD_PACKAGE, BILLBOARD_VERSION, { existing: ExistingBehavior.Skip }), addStylesheet(options)]);
+    const { peerDependencies } = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8')) as { peerDependencies: Record<'billboard.js', string> };
+
+    return chain([addDependency(BILLBOARD_PACKAGE, peerDependencies[BILLBOARD_PACKAGE], { existing: ExistingBehavior.Skip }), addStylesheet(options)]);
 }
 
 function addStylesheet({ project: projectName }: Schema): Rule {
