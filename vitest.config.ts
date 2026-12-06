@@ -1,6 +1,6 @@
-import { defineConfig } from 'vitest/config';
+import type { ViteUserConfig } from 'vitest/config';
 
-export default defineConfig({
+export default {
     esbuild: { include: /\.(?:[cm]?ts|[jt]sx)$/ },
     test: {
         coverage: {
@@ -18,4 +18,4 @@ export default defineConfig({
         },
         include: ['projects/angular-billboard/schematics/**/*.spec.ts'],
     },
-});
+} satisfies ViteUserConfig;
