@@ -55,10 +55,12 @@ jobs:
       - name: Build library
         run: npm run build
 
-      # The current line's starter installs this build as npm would publish it; older starters install their published release.
+      - name: Pack library
+        run: echo "LIBRARY_TARBALL=$RUNNER_TEMP/$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --silent)" >> "$GITHUB_ENV"
+
+      # The current line's starter installs the packed build; older starters install their published release.
       - name: Build the StackBlitz starters
         run: |
-          tarball="$RUNNER_TEMP/$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --silent)"
           current="examples/stackblitz-ng$(node -p "require('@angular/core/package.json').version.split('.')[0]")/"
           if [ ! -d "$current" ]; then
             echo "::error::Add the starter for the workspace's Angular line: $current"
@@ -68,7 +70,7 @@ jobs:
             (
               cd "$starter"
               if [ "$starter" = "$current" ]; then
-                npm install --no-package-lock --no-save "$tarball"
+                npm install --no-package-lock --no-save "$LIBRARY_TARBALL"
               else
                 npm install --no-package-lock
               fi
