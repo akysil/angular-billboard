@@ -7,7 +7,7 @@ import type { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { SchematicTestRunner } from '@angular-devkit/schematics/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET, BILLBOARD_VERSION, ngAdd } from './index';
+import { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET, ngAdd } from './index';
 import type { Schema } from './schema';
 
 const APP = 'chart-app';
@@ -76,10 +76,12 @@ describe('ng-add', () => {
         vi.restoreAllMocks();
     });
 
-    it('adds billboard.js to the dependencies', async () => {
+    it('adds billboard.js with the published peer dependency range', async () => {
+        const manifest = JSON.parse(readFileSync(LIBRARY_MANIFEST, 'utf8')) as Manifest;
         const result = await runNgAdd(tree, { project: APP });
 
-        expect(readDependencies(result)[BILLBOARD_PACKAGE]).toBe(BILLBOARD_VERSION);
+        expect(manifest.peerDependencies[BILLBOARD_PACKAGE]).toEqual(expect.any(String));
+        expect(readDependencies(result)[BILLBOARD_PACKAGE]).toBe(manifest.peerDependencies[BILLBOARD_PACKAGE]);
     });
 
     it('keeps a billboard.js version the app already pins', async () => {

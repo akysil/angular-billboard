@@ -10,7 +10,7 @@
         "sourceMap": false,
         "strict": true,
         "target": "ES2022",
-        "types": []
+        "types": ["node"]
     },
     "exclude": ["schematics/**/*.spec.ts"],
     "include": ["schematics/**/*.ts"]
