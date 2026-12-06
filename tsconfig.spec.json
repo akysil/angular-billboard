@@ -3,7 +3,7 @@
         "lib": ["ES2022", "dom", "dom.iterable"],
         "outDir": "./out-tsc/spec",
         "paths": {
-            "angular-billboard": ["./projects/angular-billboard/src/public-api.ts"]
+            "angular-billboard": ["./projects/angular-billboard/src/index.ts"]
         },
         "types": ["node"]
     },

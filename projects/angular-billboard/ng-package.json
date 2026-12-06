@@ -4,6 +4,6 @@
     "assets": ["schematics/**/*.json"],
     "dest": "../../dist/angular-billboard",
     "lib": {
-        "entryFile": "src/public-api.ts"
+        "entryFile": "src/index.ts"
     }
 }
