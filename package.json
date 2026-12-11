@@ -47,7 +47,7 @@
         "semver": "^7.8.6",
         "tsx": "^4.23.15",
         "typescript": "~6.0.3",
-        "typescript-eslint": "^8.74.0",
+        "typescript-eslint": "^8.75.0",
         "unist-util-visit": "^5.2.0",
         "vitest": "4.1.11",
         "wait-on": "^9.5.1"
