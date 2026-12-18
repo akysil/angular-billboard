@@ -23,8 +23,8 @@
         "@schematics/angular": "~22.3.0",
         "@types/node": "^22.20.7",
         "@types/semver": "^7.8.0",
-        "@vitest/coverage-v8": "4.1.11",
-        "@vitest/eslint-plugin": "1.6.27",
+        "@vitest/coverage-v8": "5.1.2",
+        "@vitest/eslint-plugin": "1.6.28",
         "angular-eslint": "^22.8.0",
         "billboard.js": "^4.1.5",
         "eslint": "^10.16.0",
@@ -49,7 +49,7 @@
         "typescript": "~6.0.3",
         "typescript-eslint": "^8.74.0",
         "unist-util-visit": "^5.2.0",
-        "vitest": "4.1.11",
+        "vitest": "5.1.2",
         "wait-on": "^9.5.1"
     },
     "engines": {
