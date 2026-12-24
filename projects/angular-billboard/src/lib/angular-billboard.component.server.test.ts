@@ -18,26 +18,23 @@ class HostComponent {
     readonly options: ChartOptions = { data: { columns: [['data1', 30, 200, 100]] } };
 }
 
-describe('AngularBillboardComponent on the server', () => {
+describe(AngularBillboardComponent, () => {
     beforeEach(() => {
         destroyPlatform();
     });
 
     afterEach(() => {
         destroyPlatform();
-        vi.restoreAllMocks();
     });
 
-    it('renders without calling billboard.js', async () => {
+    it('renders on the server without calling billboard.js', async () => {
         const generate = vi.spyOn(bb, 'generate');
-
         const html = await renderApplication(
             (context) => bootstrapApplication(HostComponent, { providers: [provideZoneChangeDetection(), provideServerRendering()] }, context),
             {
                 document: '<html><body><angular-test-host></angular-test-host></body></html>',
             },
         );
-
         expect(html).toContain('<angular-billboard');
         expect(generate).not.toHaveBeenCalled();
     });

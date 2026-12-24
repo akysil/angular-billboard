@@ -6,17 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, type Mock, type MockInstan
 import { LiveUpdatesExampleComponent } from './live-updates-example.component';
 
 const INTERVAL = 1000;
-const SERIES = ['cpu', 'memory'];
 
 interface FakeChart {
     destroy: Mock<() => void>;
     load: Mock<(args: { columns: [string, ...number[]][] }) => void>;
 }
 
-describe('LiveUpdatesExampleComponent', () => {
-    let chart: FakeChart;
-    let generate: MockInstance<typeof bb.generate>;
+let chart: FakeChart;
+let generate: MockInstance<typeof bb.generate>;
 
+describe(LiveUpdatesExampleComponent, () => {
     beforeEach(() => {
         vi.useFakeTimers();
         chart = { destroy: vi.fn(), load: vi.fn() };
@@ -24,7 +23,6 @@ describe('LiveUpdatesExampleComponent', () => {
     });
 
     afterEach(() => {
-        vi.restoreAllMocks();
         vi.useRealTimers();
     });
 
@@ -32,24 +30,17 @@ describe('LiveUpdatesExampleComponent', () => {
         const fixture = TestBed.createComponent(LiveUpdatesExampleComponent);
         fixture.detectChanges();
         await fixture.whenStable();
-
         const initial = fixture.componentInstance.options.data?.columns;
-
         vi.advanceTimersByTime(INTERVAL * 2);
-
         expect(generate).toHaveBeenCalledOnce();
         expect(chart.load).toHaveBeenCalledTimes(2);
-
         const [[first], [second]] = chart.load.mock.calls;
-
         expect(initial).toBeDefined();
-        expect(first.columns.map(([name]) => name)).toEqual(SERIES);
+        expect(first.columns.map(([name]) => name)).toEqual(['cpu', 'memory']);
         expect(first.columns).not.toEqual(initial);
         expect(second.columns).not.toEqual(first.columns);
-
         fixture.destroy();
         vi.advanceTimersByTime(INTERVAL * 2);
-
         expect(chart.load).toHaveBeenCalledTimes(2);
     });
 });
