@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-
 import type { Chart } from 'billboard.js';
 import { bb } from 'billboard.js';
 import { afterEach, beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';

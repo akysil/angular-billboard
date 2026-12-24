@@ -1,11 +1,28 @@
 import { defineConfig } from 'eslint/config';
 import checkFile from 'eslint-plugin-check-file';
 
-import { CONSTANT_OUTSIDE_CONSTANTS, INDEX_EXPORT_ALL_ONLY, INDEX_SIBLINGS_ONLY, NO_INLINE_HTML, NO_SCRIPT_FOLDER_IMPORT, ONE_EXPORT } from './CONSTANTS';
+import {
+    CONSTANT_OUTSIDE_CONSTANTS,
+    INDEX_EXPORT_ALL_ONLY,
+    INDEX_SIBLINGS_ONLY,
+    NO_CONST_IN_DESCRIBE,
+    NO_INLINE_HTML,
+    NO_SCRIPT_FOLDER_IMPORT,
+    ONE_EXPORT,
+} from './CONSTANTS';
 
 const CONVENTION_FOLDERS = ['scripts', 'eslint-config'];
 
 export const conventionsConfig = defineConfig([
+    {
+        files: ['**/*.ts'],
+        ignores: ['**/*.test.ts'],
+        rules: { 'no-restricted-syntax': ['error', NO_INLINE_HTML] },
+    },
+    {
+        files: ['**/*.test.ts'],
+        rules: { 'no-restricted-syntax': ['error', NO_CONST_IN_DESCRIBE] },
+    },
     {
         files: CONVENTION_FOLDERS.map((folder) => `${folder}/**/*.ts`),
         ignores: ['**/*.d.ts'],

@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-
 import { AngularBillboardComponent } from 'angular-billboard';
 import { area, type ChartOptions } from 'billboard.js';
 

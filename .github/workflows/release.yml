@@ -1,244 +1,244 @@
 name: Release
 
 on:
-  push:
-    branches:
-      - main
-      - 'v*.x'
-  # Publishes a version that is already tagged, for example one tagged before this workflow published to npm.
-  # Run it on the branch of the tag's line; it only publishes to npm and creates no tag, release or demo.
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing tag to publish to npm, for example v17.0.0
-        required: true
-        type: string
+    push:
+        branches:
+            - main
+            - 'v*.x'
+    # Publishes a version that is already tagged, for example one tagged before this workflow published to npm.
+    # Run it on the branch of the tag's line; it only publishes to npm and creates no tag, release or demo.
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: Existing tag to publish to npm, for example v17.0.0
+                required: true
+                type: string
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
 
 jobs:
-  plan:
-    name: Plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      dist-tag: ${{ steps.plan.outputs.distTag }}
-      mode: ${{ steps.plan.outputs.mode }}
-      tag: ${{ steps.plan.outputs.tag }}
-      version: ${{ steps.plan.outputs.version }}
-    steps:
-      # Full history, so the tags are there to tell which versions are already released.
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+    plan:
+        name: Plan
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        outputs:
+            dist-tag: ${{ steps.plan.outputs.distTag }}
+            mode: ${{ steps.plan.outputs.mode }}
+            tag: ${{ steps.plan.outputs.tag }}
+            version: ${{ steps.plan.outputs.version }}
+        steps:
+            # Full history, so the tags are there to tell which versions are already released.
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
 
-      - name: Install
-        run: npm ci
+            - name: Install
+              run: npm ci
 
-      - name: Plan
-        id: plan
+            - name: Plan
+              id: plan
+              env:
+                  TAG: ${{ inputs.tag }}
+              run: |
+                  if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+                    plan=$(npx tsx scripts/release plan-tag "$GITHUB_REF_NAME" "$TAG")
+                  else
+                    plan=$(npx tsx scripts/release plan "$GITHUB_REF_NAME")
+                  fi
+                  echo "$plan"
+                  echo "$plan" >> "$GITHUB_OUTPUT"
+
+    version:
+        name: Version pull request
+        needs: plan
+        if: needs.plan.outputs.mode == 'version'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Create app token
+              id: app-token
+              uses: actions/create-github-app-token@v3.4.0
+              with:
+                  client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+                  permission-contents: write
+                  permission-pull-requests: write
+
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Install
+              run: npm ci
+
+            # It uses the app token because pull requests opened with the default GITHUB_TOKEN do not trigger other workflows, so CI would not run on them.
+            - name: Open the version pull request
+              uses: changesets/action/version@v2.1.2
+              with:
+                  commit-message: 'chore: version packages'
+                  github-token: ${{ steps.app-token.outputs.token }}
+                  pr-title: 'chore: version packages (${{ github.ref_name }})'
+                  script: npm run release:version
+
+    # Publishes before anything is tagged or released, because an npm version can never be published again.
+    publish:
+        name: Publish to npm
+        needs: plan
+        if: needs.plan.outputs.mode == 'release' || needs.plan.outputs.mode == 'publish'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+            id-token: write
         env:
-          TAG: ${{ inputs.tag }}
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            plan=$(npx tsx scripts/release plan-tag "$GITHUB_REF_NAME" "$TAG")
-          else
-            plan=$(npx tsx scripts/release plan "$GITHUB_REF_NAME")
-          fi
-          echo "$plan"
-          echo "$plan" >> "$GITHUB_OUTPUT"
+            DIST_TAG: ${{ needs.plan.outputs.dist-tag }}
+            MODE: ${{ needs.plan.outputs.mode }}
+            TAG: ${{ needs.plan.outputs.tag }}
+            VERSION: ${{ needs.plan.outputs.version }}
+        steps:
+            # Always builds the run's own commit, which the provenance names. A manual run also builds its tag and checks that both packages are identical.
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
-  version:
-    name: Version pull request
-    needs: plan
-    if: needs.plan.outputs.mode == 'version'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Create app token
-        id: app-token
-        uses: actions/create-github-app-token@v3.4.0
-        with:
-          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+                  registry-url: https://registry.npmjs.org
 
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+            - name: Install
+              run: npm ci
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+            - name: Read package name
+              run: |
+                  name=$(node -p "require('./projects/angular-billboard/package.json').name")
+                  echo "PACKAGE_NAME=$name" >> "$GITHUB_ENV"
 
-      - name: Install
-        run: npm ci
+            - name: Check npm
+              id: npm
+              run: |
+                  if npm view "$PACKAGE_NAME@$VERSION" version > /dev/null 2>&1; then
+                    if [[ "$MODE" == publish ]]; then
+                      echo "::error::$PACKAGE_NAME ${VERSION} is already on npm."
+                      exit 1
+                    fi
+                    echo "::notice::$PACKAGE_NAME ${VERSION} is already on npm, skipping publish."
+                    echo "published=true" >> "$GITHUB_OUTPUT"
+                  fi
 
-      # It uses the app token because pull requests opened with the default GITHUB_TOKEN do not trigger other workflows, so CI would not run on them.
-      - name: Open the version pull request
-        uses: changesets/action/version@v2.1.2
-        with:
-          commit-message: 'chore: version packages'
-          github-token: ${{ steps.app-token.outputs.token }}
-          pr-title: 'chore: version packages (${{ github.ref_name }})'
-          script: npm run release:version
+            # Never moves the dist-tag back to an older version, for example when publishing an older tag by hand.
+            # A failed registry lookup stops the job instead of counting as a missing dist-tag.
+            - name: Check dist-tag
+              if: steps.npm.outputs.published != 'true'
+              run: |
+                  tags=$(npm view "$PACKAGE_NAME" dist-tags --json)
+                  current=$(jq --raw-output --arg tag "$DIST_TAG" '.[$tag] // "none"' <<< "$tags")
+                  npx tsx scripts/release check-dist-tag "$VERSION" "$current"
 
-  # Publishes before anything is tagged or released, because an npm version can never be published again.
-  publish:
-    name: Publish to npm
-    needs: plan
-    if: needs.plan.outputs.mode == 'release' || needs.plan.outputs.mode == 'publish'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      DIST_TAG: ${{ needs.plan.outputs.dist-tag }}
-      MODE: ${{ needs.plan.outputs.mode }}
-      TAG: ${{ needs.plan.outputs.tag }}
-      VERSION: ${{ needs.plan.outputs.version }}
-    steps:
-      # Always builds the run's own commit, which the provenance names. A manual run also builds its tag and checks that both packages are identical.
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+            - name: Build library
+              if: steps.npm.outputs.published != 'true'
+              run: npm run build
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          registry-url: https://registry.npmjs.org
+            - name: Compare with the tag
+              if: steps.npm.outputs.published != 'true' && needs.plan.outputs.mode == 'publish'
+              run: |
+                  tagged="${RUNNER_TEMP}/tagged"
+                  git fetch --quiet --depth=1 origin "+refs/tags/${TAG}:refs/tags/${TAG}"
+                  git worktree add --quiet "$tagged" "$TAG"
+                  (cd "$tagged" && npm ci && npm run build)
+                  if ! diff -r "${tagged}/dist/angular-billboard" dist/angular-billboard; then
+                    echo "::error::The package built from this commit differs from the one built from ${TAG}."
+                    exit 1
+                  fi
 
-      - name: Install
-        run: npm ci
+            - name: Pack
+              id: pack
+              if: steps.npm.outputs.published != 'true'
+              run: |
+                  tarball=$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --loglevel=error)
+                  echo "tarball=$RUNNER_TEMP/$tarball" >> "$GITHUB_OUTPUT"
 
-      - name: Read package name
-        run: |
-          name=$(node -p "require('./projects/angular-billboard/package.json').name")
-          echo "PACKAGE_NAME=$name" >> "$GITHUB_ENV"
+            - name: Publish
+              if: steps.npm.outputs.published != 'true'
+              env:
+                  TARBALL: ${{ steps.pack.outputs.tarball }}
+              run: npm publish "$TARBALL" --tag "$DIST_TAG"
 
-      - name: Check npm
-        id: npm
-        run: |
-          if npm view "$PACKAGE_NAME@$VERSION" version > /dev/null 2>&1; then
-            if [[ "$MODE" == publish ]]; then
-              echo "::error::$PACKAGE_NAME ${VERSION} is already on npm."
-              exit 1
-            fi
-            echo "::notice::$PACKAGE_NAME ${VERSION} is already on npm, skipping publish."
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      # Never moves the dist-tag back to an older version, for example when publishing an older tag by hand.
-      # A failed registry lookup stops the job instead of counting as a missing dist-tag.
-      - name: Check dist-tag
-        if: steps.npm.outputs.published != 'true'
-        run: |
-          tags=$(npm view "$PACKAGE_NAME" dist-tags --json)
-          current=$(jq --raw-output --arg tag "$DIST_TAG" '.[$tag] // "none"' <<< "$tags")
-          npx tsx scripts/release check-dist-tag "$VERSION" "$current"
-
-      - name: Build library
-        if: steps.npm.outputs.published != 'true'
-        run: npm run build
-
-      - name: Compare with the tag
-        if: steps.npm.outputs.published != 'true' && needs.plan.outputs.mode == 'publish'
-        run: |
-          tagged="${RUNNER_TEMP}/tagged"
-          git fetch --quiet --depth=1 origin "+refs/tags/${TAG}:refs/tags/${TAG}"
-          git worktree add --quiet "$tagged" "$TAG"
-          (cd "$tagged" && npm ci && npm run build)
-          if ! diff -r "${tagged}/dist/angular-billboard" dist/angular-billboard; then
-            echo "::error::The package built from this commit differs from the one built from ${TAG}."
-            exit 1
-          fi
-
-      - name: Pack
-        id: pack
-        if: steps.npm.outputs.published != 'true'
-        run: |
-          tarball=$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --loglevel=error)
-          echo "tarball=$RUNNER_TEMP/$tarball" >> "$GITHUB_OUTPUT"
-
-      - name: Publish
-        if: steps.npm.outputs.published != 'true'
+    release:
+        name: GitHub Release
+        needs: [plan, publish]
+        if: needs.plan.outputs.mode == 'release'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
         env:
-          TARBALL: ${{ steps.pack.outputs.tarball }}
-        run: npm publish "$TARBALL" --tag "$DIST_TAG"
+            TAG: ${{ needs.plan.outputs.tag }}
+            VERSION: ${{ needs.plan.outputs.version }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
-  release:
-    name: GitHub Release
-    needs: [plan, publish]
-    if: needs.plan.outputs.mode == 'release'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      TAG: ${{ needs.plan.outputs.tag }}
-      VERSION: ${{ needs.plan.outputs.version }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+            - name: Install
+              run: npm ci
 
-      - name: Install
-        run: npm ci
+            - name: Build library
+              run: npm run build
 
-      - name: Build library
-        run: npm run build
+            - name: Build demo
+              run: npm run build:demo -- --base-href ./ --output-path dist/demo-release
 
-      - name: Build demo
-        run: npm run build:demo -- --base-href ./ --output-path dist/demo-release
+            - name: Zip demo
+              run: |
+                  cd dist/demo-release/browser
+                  zip -r "${GITHUB_WORKSPACE}/angular-billboard-demo-${VERSION}.zip" .
 
-      - name: Zip demo
-        run: |
-          cd dist/demo-release/browser
-          zip -r "${GITHUB_WORKSPACE}/angular-billboard-demo-${VERSION}.zip" .
+            - name: Create app token
+              id: app-token
+              uses: actions/create-github-app-token@v3.4.0
+              with:
+                  client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+                  permission-contents: write
 
-      - name: Create app token
-        id: app-token
-        uses: actions/create-github-app-token@v3.4.0
-        with:
-          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
+            - name: Create tag and GitHub Release
+              env:
+                  GH_REPO: ${{ github.repository }}
+                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
+                  LATEST: ${{ github.ref_name == 'main' }}
+              run: |
+                  gh release create "$TAG" "angular-billboard-demo-${VERSION}.zip" \
+                    --target "$GITHUB_SHA" \
+                    --title "$TAG" \
+                    --generate-notes \
+                    --latest="$LATEST"
 
-      - name: Create tag and GitHub Release
-        env:
-          GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          LATEST: ${{ github.ref_name == 'main' }}
-        run: |
-          gh release create "$TAG" "angular-billboard-demo-${VERSION}.zip" \
-            --target "$GITHUB_SHA" \
-            --title "$TAG" \
-            --generate-notes \
-            --latest="$LATEST"
-
-  demo:
-    name: Demo
-    needs: release
-    permissions:
-      contents: read
-      id-token: write
-      pages: write
-    uses: ./.github/workflows/demo.yml
+    demo:
+        name: Demo
+        needs: release
+        permissions:
+            contents: read
+            id-token: write
+            pages: write
+        uses: ./.github/workflows/demo.yml

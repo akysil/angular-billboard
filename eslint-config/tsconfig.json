@@ -1,6 +1,5 @@
 {
     "compilerOptions": {
-        "noEmit": true,
         "rootDir": "..",
         "types": ["node"]
     },

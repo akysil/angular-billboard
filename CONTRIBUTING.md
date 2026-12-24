@@ -23,46 +23,31 @@ Releases are made with [Changesets](https://github.com/changesets/changesets). A
 
 Use the latest Node 26 release selected by `.nvmrc`, then install with `npm ci`.
 
-| Command | What it does |
-| --- | --- |
-| `npm run lint` | ESLint and Prettier over the whole workspace (`npm run lint:fix` fixes what it can) |
-| `npm test` | Angular and schematic unit tests with coverage |
-| `npm run test:watch` | Watch Angular library and demo unit tests |
-| `npm run test:watch:schematics` | Watch `ng add` schematic unit tests |
-| `npm run build` | Builds the library and its `ng add` schematic into `dist/angular-billboard` |
-| `npm run build:demo` | Builds the demo application |
-| `npm run check:readme` | Compiles the TypeScript and HTML samples in `README.md` against the built library (run `npm run build` first) |
-| `npm run check:package` | Checks the built library package with publint and Are the Types Wrong, and that it contains the README and license (run `npm run build` first) |
-| `npm start` | Serves the demo application |
+| Command                         | What it does                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`                  | ESLint and Prettier over the whole workspace (`npm run lint:fix` fixes what it can)                                                            |
+| `npm test`                      | Angular and schematic unit tests with coverage                                                                                                 |
+| `npm run test:watch`            | Watch Angular library and demo unit tests, without coverage                                                                                    |
+| `npm run test:watch:schematics` | Watch `ng add` schematic unit tests, without coverage                                                                                          |
+| `npm run build`                 | Builds the library and its `ng add` schematic into `dist/angular-billboard`                                                                    |
+| `npm run build:demo`            | Builds the demo application                                                                                                                    |
+| `npm run check:readme`          | Compiles the TypeScript and HTML samples in `README.md` against the built library (run `npm run build` first)                                  |
+| `npm run check:package`         | Checks the built library package with publint and Are the Types Wrong, and that it contains the README and license (run `npm run build` first) |
+| `npm start`                     | Serves the demo application                                                                                                                    |
 
 The library lives in `projects/angular-billboard` and the demo app in `projects/demo`.
 
 ## Conventions
 
-- Names and types explain the code; comment only what they can't, usually why.
-- Reuse before writing: take what Angular, billboard.js, Node or an established npm package already provides, and write a helper only when none fits. Scripts and tooling add packages as devDependencies; the library takes no new runtime dependencies.
-- Name a branch `<issue>-<short-slug>`, e.g. `95-node24-actions`; `gh issue develop <issue> --name <branch>` creates it linked to the issue.
-- Start every `ts` and `html` code block in `README.md` with a file path of the matching extension, like `` ```ts src/app/chart.component.ts ``, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
-- Write scripts in TypeScript, laid out as below and run with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
+Follow the [axym](https://github.com/akysil/axym) standard at the version locked in `package-lock.json`: [conventions](node_modules/axym/docs/conventions.md), [testing](node_modules/axym/docs/testing.md) and [contributing](node_modules/axym/docs/contributing.md). The links open after `npm ci`; [AGENTS.md](AGENTS.md) explains how to find the same version online. Only this project's additions are listed here.
+
+- Angular files keep the kebab-case names the Angular CLI generates, e.g. `angular-billboard.component.ts`, instead of axym's [export-matching names](node_modules/axym/docs/conventions.md#files-and-names). This applies to `projects/`, `examples/` and `e2e/`.
+- The library takes no new runtime dependencies; scripts and tooling add packages as devDependencies.
+- Start every `ts` and `html` code block in `README.md` with a file path of the matching extension, like ` ```ts src/app/chart.component.ts `, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
+- Write scripts in TypeScript and run them with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
+- A script's entry file calls `main` and sets the exit code. Never import a script folder: it runs the script.
 - Keep HTML in `.html` files: component templates in `templateUrl` files, script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML in strings outside tests.
-- In tests, put shared values (versions, names, paths, inputs) in constants and build expectations from them. Constants, helpers and test components go at the test file's top level; only `let` variables that hooks assign go inside `describe`, which ESLint checks. Add a helper only when it does real work.
-
-### Scripts and ESLint config
-
-These rules cover `scripts/` and `eslint-config/`; the rest of the repository keeps kebab-case. `npm run lint` enforces those marked *(lint)*; review checks the rest.
-
-- A script with no helpers is one file, `scripts/<name>.ts`. Otherwise it is a folder, `scripts/<name>/`, with:
-    - `<name>.ts`, an entry point that calls `main` and sets the exit code;
-    - `index.ts`, holding only `export * from './<name>';`, so `tsx scripts/<name>` runs either form;
-    - `CONSTANTS.ts`, `utils/` for functions (`main` included), `models/` for types, and any `templates/`.
-- Code shared by scripts goes in `scripts/CONSTANTS.ts`, `scripts/utils/` and `scripts/models/`.
-- `eslint-config/` follows the same layout. Its `CONSTANTS.ts` holds every custom `no-restricted-syntax` and `no-restricted-imports` entry.
-- Folders are camelCase; file names are letters and digits *(lint)*.
-- Every file but `index.ts`, `CONSTANTS.ts` and entry points exports one symbol *(lint)*, named exactly like its file: `ReleasePlan.ts`, `parseVersion.ts`.
-- Exported UPPER_SNAKE_CASE constants live only in `CONSTANTS.ts` *(lint)*; a constant one file uses stays unexported there.
-- An `index.ts` holds only `export * from './<file>';` lines *(lint)*. Code outside a folder imports its `index.ts`; code inside imports siblings directly, so barrels never form cycles.
-- Never import a script folder: it runs the script *(lint for the script's own folder)*.
-- There are no unit tests here; CI lints, type-checks and runs the `check*` scripts.
+- `scripts/` and `eslint-config/` have no unit tests; CI lints, type-checks and runs the `check*` scripts.
 
 ## Code of conduct
 

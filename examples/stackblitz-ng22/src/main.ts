@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-
 import { AngularBillboardComponent } from 'angular-billboard';
 import { bar, type ChartOptions } from 'billboard.js';
 

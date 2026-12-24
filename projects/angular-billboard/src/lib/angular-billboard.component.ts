@@ -1,5 +1,4 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, Injector, input, NgZone, output, untracked } from '@angular/core';
-
 import type { Chart, ChartOptions } from 'billboard.js';
 
 import { ChartController } from './chart-controller';
