@@ -47,7 +47,7 @@ Follow the [axym](https://github.com/akysil/axym) standard at the version locked
 - Write scripts in TypeScript and run them with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
 - A script's entry file calls `main` and sets the exit code. Never import a script folder: it runs the script.
 - Keep HTML in `.html` files: component templates in `templateUrl` files, script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML in strings outside tests.
-- `scripts/` and `eslint-config/` have no unit tests; CI lints, type-checks and runs the `check*` scripts.
+- `scripts/` and `eslintConfig/` have no unit tests; CI lints, type-checks and runs the `check*` scripts.
 
 ## Code of conduct
 
