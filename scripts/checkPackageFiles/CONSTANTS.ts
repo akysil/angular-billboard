@@ -1,1 +1,1 @@
-export const PACKAGE_FILES = ['LICENSE', 'README.md'];
+export const CONSTANTS = { PACKAGE_FILES: ['LICENSE', 'README.md'] };

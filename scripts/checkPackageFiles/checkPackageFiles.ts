@@ -1,7 +1,7 @@
-import { checkPackageFiles } from './utils';
+import { main } from './main';
 
 try {
-    process.stdout.write(`${checkPackageFiles('dist/angular-billboard')}\n`);
+    process.stdout.write(`${main({ packageDir: 'dist/angular-billboard' })}\n`);
 } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;

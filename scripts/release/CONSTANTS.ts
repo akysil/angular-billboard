@@ -1,3 +1,3 @@
 import { join } from 'node:path';
 
-export const LIBRARY_DIR = join('projects', 'angular-billboard');
+export const CONSTANTS = { LIBRARY_DIR: join('projects', 'angular-billboard') };
