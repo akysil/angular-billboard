@@ -1,17 +1,14 @@
 {
     "compilerOptions": {
-        "declaration": false,
         "lib": ["ES2022"],
-        "module": "Node16",
-        "moduleResolution": "Node16",
+        "module": "NodeNext",
+        "noEmit": false,
         "outDir": "../../dist/angular-billboard/schematics",
         "rootDir": "schematics",
         "skipLibCheck": true,
-        "sourceMap": false,
-        "strict": true,
-        "target": "ES2022",
         "types": ["node"]
     },
     "exclude": ["schematics/**/*.test.ts"],
+    "extends": "axym/tsconfig.json",
     "include": ["schematics/**/*.ts"]
 }

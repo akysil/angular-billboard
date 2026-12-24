@@ -1,4 +1,14 @@
-# Code Review Rules
+# Agent instructions
+
+## Conventions
+
+Follow the [installed standard](node_modules/axym/docs/) for conventions, testing and contributing.
+If unavailable, read `packages["node_modules/axym"].version` from `package-lock.json` as VERSION.
+Use `https://github.com/akysil/axym/tree/v<VERSION>/docs` with that value.
+If the version or its docs are unavailable, report the problem. Never substitute a moving branch.
+[CONTRIBUTING.md](CONTRIBUTING.md#conventions) holds this project's additions.
+
+## Code Review Rules
 
 - Evaluate the solution against the agreed requirement. Flag unnecessary changes, misplaced responsibilities, and materially simpler alternatives, including in tests and documentation.
 - Preserve the thin-wrapper architecture: billboard.js options in, billboard.js chart instance out. Avoid duplicating upstream APIs or introducing abstractions without a demonstrated need.

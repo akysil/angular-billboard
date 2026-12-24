@@ -1,13 +1,9 @@
-import { defineConfig, globalIgnores } from 'eslint/config';
-import prettierRecommended from 'eslint-plugin-prettier/recommended';
+import { eslintConfig } from 'axym/eslint';
 
-import { conventionsConfig, jsonConfig, templateConfig, typescriptConfig } from './eslint-config';
+import { angularConfig, conventionsConfig, templateConfig } from './eslint-config';
 
-export default defineConfig([
-    globalIgnores(['dist/', 'coverage/', '.angular/', 'node_modules/', 'package-lock.json']),
-    typescriptConfig,
-    conventionsConfig,
-    templateConfig,
-    jsonConfig,
-    prettierRecommended,
-]);
+// ESLint finds this file by name and loads its default export.
+export default eslintConfig({
+    ignores: ['.angular/', '.changeset/*.md', '!.changeset/README.md', 'out-tsc/', 'projects/angular-billboard/CHANGELOG.md'],
+    overrides: [angularConfig, conventionsConfig, templateConfig],
+});

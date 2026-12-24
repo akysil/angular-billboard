@@ -1,20 +1,16 @@
-import type { ViteUserConfig } from 'vitest/config';
+import { vitestConfig } from 'axym/vitest';
 
-export default {
-    test: {
-        coverage: {
-            exclude: ['**/*.test.ts'],
-            include: ['projects/angular-billboard/schematics/**/*.ts'],
-            provider: 'v8',
-            reporter: ['text', 'html', 'lcov'],
-            reportsDirectory: 'coverage/schematics',
-            thresholds: {
-                branches: 100,
-                functions: 100,
-                lines: 100,
-                statements: 100,
+// Vitest finds this file by name and loads its default export.
+export default vitestConfig({
+    overrides: {
+        test: {
+            coverage: {
+                exclude: ['**/*.test.ts'],
+                reporter: ['text', 'html', 'lcov'],
+                reportsDirectory: 'coverage/schematics',
             },
+            include: ['projects/angular-billboard/schematics/**/*.test.ts'],
         },
-        include: ['projects/angular-billboard/schematics/**/*.test.ts'],
     },
-} satisfies ViteUserConfig;
+    sources: ['projects/angular-billboard/schematics/**/*.ts'],
+});

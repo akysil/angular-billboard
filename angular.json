@@ -102,13 +102,8 @@
                         "coverageExclude": ["**/*.test.ts"],
                         "coverageInclude": ["projects/angular-billboard/src/**/*.ts"],
                         "coverageReporters": ["text", "html", "lcov"],
-                        "coverageThresholds": {
-                            "branches": 100,
-                            "functions": 100,
-                            "lines": 100,
-                            "statements": 100
-                        },
                         "include": ["**/*.test.ts", "../../angular-billboard/src/**/*.test.ts"],
+                        "runnerConfig": "vitest.angular.config.ts",
                         "tsConfig": "tsconfig.spec.json"
                     }
                 }

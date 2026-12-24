@@ -7,7 +7,7 @@ export const NO_INLINE_HTML = {
 };
 
 export const NO_CONST_IN_DESCRIBE = {
-    message: 'Declare constants, functions and classes at the top level of the test file; only `let` variables belong inside describe.',
+    message: 'Declare constants, functions and classes at the top level of the test file.',
     selector:
         ':matches(CallExpression[callee.name="describe"], CallExpression[callee.object.name="describe"], CallExpression[callee.callee.object.name="describe"]) > :function > BlockStatement > :matches(VariableDeclaration[kind="const"], FunctionDeclaration, ClassDeclaration)',
 };
