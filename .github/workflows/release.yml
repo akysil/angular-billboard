@@ -123,10 +123,6 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
 
-      # Trusted publishing needs npm 11.5.1 or newer.
-      - name: Update npm
-        run: npm install --global npm@^11.5.1
-
       - name: Install
         run: npm ci
 
