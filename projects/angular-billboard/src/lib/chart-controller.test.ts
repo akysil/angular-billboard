@@ -1,85 +1,59 @@
 import type { Chart, ChartOptions } from 'billboard.js';
 import { bb } from 'billboard.js';
-import { afterEach, beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 
 import { ChartController } from './chart-controller';
 
-const options: ChartOptions = { data: { columns: [['data1', 30, 200, 100]] } };
+let controller: ChartController;
+let destroy: Mock<() => void>;
+let element: HTMLElement;
+let generate: MockInstance<typeof bb.generate>;
+let options: ChartOptions;
 
-const destroySpies = new WeakMap<Chart, Mock<() => void>>();
-
-function fakeChart(): Chart {
-    const destroy = vi.fn<() => void>();
-    const chart = { destroy } as unknown as Chart;
-
-    destroySpies.set(chart, destroy);
-
-    return chart;
-}
-
-function destroyOf(chart: Chart): Mock<() => void> | undefined {
-    return destroySpies.get(chart);
-}
-
-describe('ChartController', () => {
-    let controller: ChartController;
-    let element: HTMLElement;
-    let generate: MockInstance<typeof bb.generate>;
-
+describe(ChartController, () => {
     beforeEach(() => {
         controller = new ChartController();
         element = document.createElement('div');
-        generate = vi.spyOn(bb, 'generate').mockImplementation(() => fakeChart());
-    });
-
-    afterEach(() => {
-        vi.restoreAllMocks();
+        destroy = vi.fn();
+        generate = vi.spyOn(bb, 'generate').mockImplementation(() => ({ destroy }) as unknown as Chart);
+        options = { data: { columns: [['data1', 30, 200, 100]] } };
     });
 
     it('creates a chart bound to the element', () => {
         const chart = controller.create(element, options);
-
         expect(generate).toHaveBeenCalledExactlyOnceWith({ ...options, bindto: element });
         expect(chart).toBe(generate.mock.results[0].value);
     });
 
     it('binds to the given element even when options set bindto', () => {
         controller.create(element, { ...options, bindto: '#elsewhere' });
-
         expect(generate.mock.calls[0][0].bindto).toBe(element);
     });
 
     it('does not mutate the options it is given', () => {
-        const given: ChartOptions = { ...options };
-
-        controller.create(element, given);
-
-        expect(given).toEqual(options);
+        const original = structuredClone(options);
+        controller.create(element, options);
+        expect(options).toEqual(original);
     });
 
     it('destroys the previous chart when create is called again', () => {
         const first = controller.create(element, options);
-        const second = controller.create(element, options);
-
-        expect(destroyOf(first)).toHaveBeenCalledOnce();
-        expect(destroyOf(second)).not.toHaveBeenCalled();
+        controller.create(element, options);
+        expect(destroy).toHaveBeenCalledOnce();
+        expect(destroy.mock.contexts[0]).toBe(first);
     });
 
     it('destroys the chart', () => {
-        const chart = controller.create(element, options);
-
+        controller.create(element, options);
         controller.destroy();
-
-        expect(destroyOf(chart)).toHaveBeenCalledOnce();
+        expect(destroy).toHaveBeenCalledOnce();
     });
 
     it('is safe to destroy twice', () => {
-        const chart = controller.create(element, options);
-
+        controller.create(element, options);
         controller.destroy();
         expect(() => controller.destroy()).not.toThrow();
-
-        expect(destroyOf(chart)).toHaveBeenCalledOnce();
+        expect(destroy).toHaveBeenCalledOnce();
     });
 
     it('is safe to destroy before create', () => {

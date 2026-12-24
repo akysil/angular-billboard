@@ -1,37 +1,41 @@
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { SourceCodeComponent } from './source-code.component';
 
-const LOADED = 'line/line-example.component.ts';
-const MISSING = 'line/line-example.component.html';
-const CODE = 'export class LineExampleComponent {}';
-const UNAVAILABLE = 'This file could not be loaded.';
+let code: string;
+let fixture: ComponentFixture<SourceCodeComponent>;
+let http: HttpTestingController;
+let loaded: string;
+let missing: string;
 
-describe('SourceCodeComponent', () => {
+describe(SourceCodeComponent, () => {
+    beforeEach(() => {
+        code = 'export class LineExampleComponent {}';
+        loaded = 'line/line-example.component.ts';
+        missing = 'line/line-example.component.html';
+        TestBed.configureTestingModule({ providers: [provideHttpClient(withFetch()), provideHttpClientTesting()] });
+        fixture = TestBed.createComponent(SourceCodeComponent);
+        http = TestBed.inject(HttpTestingController);
+    });
+
     afterEach(() => {
-        TestBed.inject(HttpTestingController).verify();
+        http.verify();
     });
 
     it('shows the files that loaded and marks the ones that failed', async () => {
-        TestBed.configureTestingModule({ providers: [provideHttpClient(withFetch()), provideHttpClientTesting()] });
-        const fixture = TestBed.createComponent(SourceCodeComponent);
-        fixture.componentRef.setInput('files', [LOADED, MISSING]);
+        fixture.componentRef.setInput('files', [loaded, missing]);
         fixture.detectChanges();
-
-        const http = TestBed.inject(HttpTestingController);
-        http.expectOne(`examples/${LOADED}`).flush(CODE);
-        http.expectOne(`examples/${MISSING}`).flush('Not found', { status: 404, statusText: 'Not Found' });
+        http.expectOne(`examples/${loaded}`).flush(code);
+        http.expectOne(`examples/${missing}`).flush('Not found', { status: 404, statusText: 'Not Found' });
         fixture.detectChanges();
         await fixture.whenStable();
-
         const figures = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('figure'));
-
-        expect(figures.map((figure) => figure.querySelector('figcaption')?.textContent)).toEqual([LOADED, MISSING]);
-        expect(figures[0].querySelector('pre')?.textContent).toBe(CODE);
+        expect(figures.map((figure) => figure.querySelector('figcaption')?.textContent)).toEqual([loaded, missing]);
+        expect(figures[0].querySelector('pre')?.textContent).toBe(code);
         expect(figures[1].querySelector('pre')).toBeNull();
-        expect(figures[1].textContent).toContain(UNAVAILABLE);
+        expect(figures[1].textContent).toContain('This file could not be loaded.');
     });
 });

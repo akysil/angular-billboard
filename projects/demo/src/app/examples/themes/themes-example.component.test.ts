@@ -5,33 +5,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ThemesExampleComponent } from './themes-example.component';
 
-const THEME = 'dark';
-const THEME_HREF = `themes/${THEME}.min.css`;
-const NEXT_THEME = 'modern';
-const NEXT_THEME_HREF = `themes/${NEXT_THEME}.min.css`;
-const BROKEN_THEME = 'missing';
 const COLOR_CACHE = '__colorPattern__';
-const CACHED_COLORS = ['#000000'];
-const FAKE_CHART = { destroy: (): void => undefined } as unknown as Chart;
+const cache = document.body as unknown as Record<string, unknown>;
 
-function stylesheet(href = THEME_HREF): HTMLLinkElement | null {
-    return document.head.querySelector(`link[href="${href}"]`);
+function stylesheet({ name }: { name: string }): HTMLLinkElement | null {
+    return document.head.querySelector(`link[href="themes/${name}.min.css"]`);
 }
 
 function themeLinks(): HTMLLinkElement[] {
     return Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[href^="themes/"]'));
 }
 
-function cache(): Record<string, unknown> {
-    return document.body as unknown as Record<string, unknown>;
-}
+let brokenTheme: string;
+let cachedColors: string[];
+let component: ThemesExampleComponent;
+let fixture: ComponentFixture<ThemesExampleComponent>;
+let nextTheme: string;
+let theme: string;
 
-describe('ThemesExampleComponent', () => {
-    let component: ThemesExampleComponent;
-    let fixture: ComponentFixture<ThemesExampleComponent>;
-
+describe(ThemesExampleComponent, () => {
     beforeEach(() => {
-        vi.spyOn(bb, 'generate').mockReturnValue(FAKE_CHART);
+        brokenTheme = 'missing';
+        cachedColors = ['#000000'];
+        nextTheme = 'modern';
+        theme = 'dark';
+        vi.spyOn(bb, 'generate').mockReturnValue({ destroy: vi.fn() } as unknown as Chart);
         fixture = TestBed.createComponent(ThemesExampleComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -39,98 +37,79 @@ describe('ThemesExampleComponent', () => {
 
     afterEach(() => {
         fixture.destroy();
-        vi.restoreAllMocks();
     });
 
     it('loads the theme stylesheet, then creates the chart again with fresh colors', () => {
         const initial = component.options();
-
-        component.select(THEME);
-
-        expect(stylesheet()?.rel).toBe('stylesheet');
+        component.select(theme);
+        expect(stylesheet({ name: theme })?.rel).toBe('stylesheet');
         expect(component.options()).toBe(initial);
-
-        cache()[COLOR_CACHE] = CACHED_COLORS;
-        stylesheet()!.dispatchEvent(new Event('load'));
-
+        cache[COLOR_CACHE] = cachedColors;
+        stylesheet({ name: theme })!.dispatchEvent(new Event('load'));
         expect(component.options()).not.toBe(initial);
         expect(component.options()).toEqual(initial);
-        expect(cache()[COLOR_CACHE]).toBeUndefined();
+        expect(cache[COLOR_CACHE]).toBeUndefined();
     });
 
     it('goes back to the default stylesheet', () => {
-        component.select(THEME);
+        component.select(theme);
         const themed = component.options();
-        cache()[COLOR_CACHE] = CACHED_COLORS;
-
+        cache[COLOR_CACHE] = cachedColors;
         component.select('');
-
-        expect(stylesheet()).toBeNull();
+        expect(stylesheet({ name: theme })).toBeNull();
         expect(component.options()).not.toBe(themed);
-        expect(cache()[COLOR_CACHE]).toBeUndefined();
+        expect(cache[COLOR_CACHE]).toBeUndefined();
     });
 
     it('keeps the applied stylesheet until the next theme loads', () => {
-        component.select(THEME);
-        const applied = stylesheet()!;
+        component.select(theme);
+        const applied = stylesheet({ name: theme })!;
         applied.dispatchEvent(new Event('load'));
-
-        component.select(NEXT_THEME);
-
-        expect(themeLinks()).toEqual([applied, stylesheet(NEXT_THEME_HREF)]);
-
-        stylesheet(NEXT_THEME_HREF)!.dispatchEvent(new Event('load'));
-
-        expect(themeLinks()).toEqual([stylesheet(NEXT_THEME_HREF)]);
-        expect(component.theme()).toBe(NEXT_THEME);
+        component.select(nextTheme);
+        expect(themeLinks()).toEqual([applied, stylesheet({ name: nextTheme })]);
+        stylesheet({ name: nextTheme })!.dispatchEvent(new Event('load'));
+        expect(themeLinks()).toEqual([stylesheet({ name: nextTheme })]);
+        expect(component.theme()).toBe(nextTheme);
     });
 
     it('keeps the default stylesheet when the first theme fails to load', () => {
         const initial = component.options();
-
-        component.select(BROKEN_THEME);
+        component.select(brokenTheme);
         themeLinks()[0].dispatchEvent(new Event('error'));
-
         expect(component.theme()).toBe('');
         expect(themeLinks()).toEqual([]);
         expect(component.options()).toBe(initial);
     });
 
     it('keeps the applied theme, without loading it again, when another theme fails to load', () => {
-        component.select(THEME);
-        const applied = stylesheet()!;
+        component.select(theme);
+        const applied = stylesheet({ name: theme })!;
         applied.dispatchEvent(new Event('load'));
         const themed = component.options();
-
-        component.select(BROKEN_THEME);
+        component.select(brokenTheme);
         const [, broken] = themeLinks();
         broken.dispatchEvent(new Event('error'));
-
-        expect(component.theme()).toBe(THEME);
+        expect(component.theme()).toBe(theme);
         expect(themeLinks()).toEqual([applied]);
-        expect(applied.href).toContain(THEME_HREF);
+        expect(applied.href).toContain(`themes/${theme}.min.css`);
         expect(component.options()).toBe(themed);
     });
 
     it('ignores a theme that finishes loading after another was picked', () => {
-        component.select(THEME);
-        const superseded = stylesheet()!;
-
-        component.select(NEXT_THEME);
+        component.select(theme);
+        const superseded = stylesheet({ name: theme })!;
+        component.select(nextTheme);
         superseded.dispatchEvent(new Event('load'));
         superseded.dispatchEvent(new Event('error'));
-
-        expect(component.theme()).toBe(NEXT_THEME);
-        expect(themeLinks()).toEqual([stylesheet(NEXT_THEME_HREF)]);
+        expect(component.theme()).toBe(nextTheme);
+        expect(themeLinks()).toEqual([stylesheet({ name: nextTheme })]);
     });
 
     it('removes the theme when the page closes', () => {
-        component.select(THEME);
-        cache()[COLOR_CACHE] = CACHED_COLORS;
-
+        component.select(theme);
+        cache[COLOR_CACHE] = cachedColors;
         fixture.destroy();
-
-        expect(stylesheet()).toBeNull();
-        expect(cache()[COLOR_CACHE]).toBeUndefined();
+        expect(stylesheet({ name: theme })).toBeNull();
+        expect(cache[COLOR_CACHE]).toBeUndefined();
     });
 });
