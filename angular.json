@@ -64,7 +64,7 @@
                             "projects/demo/src/favicon.ico",
                             {
                                 "glob": "**/*.{css,html,ts}",
-                                "ignore": ["**/*.spec.ts"],
+                                "ignore": ["**/*.test.ts"],
                                 "input": "projects/demo/src/app/examples",
                                 "output": "examples"
                             },
@@ -99,7 +99,7 @@
                     "builder": "@angular/build:unit-test",
                     "options": {
                         "buildTarget": "demo:build:development,test",
-                        "coverageExclude": ["**/*.spec.ts"],
+                        "coverageExclude": ["**/*.test.ts"],
                         "coverageInclude": ["projects/angular-billboard/src/**/*.ts"],
                         "coverageReporters": ["text", "html", "lcov"],
                         "coverageThresholds": {
@@ -108,7 +108,7 @@
                             "lines": 100,
                             "statements": 100
                         },
-                        "include": ["**/*.spec.ts", "../../angular-billboard/src/**/*.spec.ts"],
+                        "include": ["**/*.test.ts", "../../angular-billboard/src/**/*.test.ts"],
                         "tsConfig": "tsconfig.spec.json"
                     }
                 }

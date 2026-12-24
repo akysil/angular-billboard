@@ -45,7 +45,7 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 - Start every `ts` and `html` code block in `README.md` with a file path of the matching extension, like `` ```ts src/app/chart.component.ts ``, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
 - Write scripts in TypeScript, laid out as below and run with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
 - Keep HTML in `.html` files: component templates in `templateUrl` files, script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML in strings outside tests.
-- In tests, put shared values (versions, names, paths, inputs) in constants and build expectations from them. Constants, helpers and test components go at the spec file's top level; only `let` variables that hooks assign go inside `describe`, which ESLint checks. Add a helper only when it does real work.
+- In tests, put shared values (versions, names, paths, inputs) in constants and build expectations from them. Constants, helpers and test components go at the test file's top level; only `let` variables that hooks assign go inside `describe`, which ESLint checks. Add a helper only when it does real work.
 
 ### Scripts and ESLint config
 
