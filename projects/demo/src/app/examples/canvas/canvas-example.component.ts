@@ -4,7 +4,7 @@ import { canvas, type ChartOptions, line } from 'billboard.js/canvas';
 
 const POINTS = 2000;
 
-function series(name: string, period: number): [string, ...number[]] {
+function series({ name, period }: { name: string; period: number }): [string, ...number[]] {
     return [name, ...Array.from({ length: POINTS }, (_, index) => Math.round(100 * Math.sin(index / period) + 20 * Math.sin(index / 3)))];
 }
 
@@ -17,7 +17,7 @@ function series(name: string, period: number): [string, ...number[]] {
 export class CanvasExampleComponent {
     readonly options: ChartOptions = {
         data: {
-            columns: [series('north', 50), series('south', 80), series('west', 120)],
+            columns: [series({ name: 'north', period: 50 }), series({ name: 'south', period: 80 }), series({ name: 'west', period: 120 })],
             type: line(),
         },
         point: {

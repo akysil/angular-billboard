@@ -64,7 +64,7 @@
                             "projects/demo/src/favicon.ico",
                             {
                                 "glob": "**/*.{css,html,ts}",
-                                "ignore": ["**/*.test.ts"],
+                                "ignore": ["**/*.test.ts", "**/index.ts"],
                                 "input": "projects/demo/src/app/examples",
                                 "output": "examples"
                             },

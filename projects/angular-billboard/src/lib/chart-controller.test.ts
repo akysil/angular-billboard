@@ -20,37 +20,37 @@ describe(ChartController, () => {
     });
 
     it('creates a chart bound to the element', () => {
-        const chart = controller.create(element, options);
+        const chart = controller.create({ element, options });
         expect(generate).toHaveBeenCalledExactlyOnceWith({ ...options, bindto: element });
         expect(chart).toBe(generate.mock.results[0].value);
     });
 
     it('binds to the given element even when options set bindto', () => {
-        controller.create(element, { ...options, bindto: '#elsewhere' });
+        controller.create({ element, options: { ...options, bindto: '#elsewhere' } });
         expect(generate.mock.calls[0][0].bindto).toBe(element);
     });
 
     it('does not mutate the options it is given', () => {
         const original = structuredClone(options);
-        controller.create(element, options);
+        controller.create({ element, options });
         expect(options).toEqual(original);
     });
 
     it('destroys the previous chart when create is called again', () => {
-        const first = controller.create(element, options);
-        controller.create(element, options);
+        const first = controller.create({ element, options });
+        controller.create({ element, options });
         expect(destroy).toHaveBeenCalledOnce();
         expect(destroy.mock.contexts[0]).toBe(first);
     });
 
     it('destroys the chart', () => {
-        controller.create(element, options);
+        controller.create({ element, options });
         controller.destroy();
         expect(destroy).toHaveBeenCalledOnce();
     });
 
     it('is safe to destroy twice', () => {
-        controller.create(element, options);
+        controller.create({ element, options });
         controller.destroy();
         expect(() => controller.destroy()).not.toThrow();
         expect(destroy).toHaveBeenCalledOnce();

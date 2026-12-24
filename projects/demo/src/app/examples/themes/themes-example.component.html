@@ -1,6 +1,6 @@
 <label>
     Theme
-    <select #picker [value]="theme()" (change)="select(picker.value)">
+    <select #picker [value]="theme()" (change)="select({ theme: picker.value })">
         <option value="">default</option>
         @for (name of themes; track name) {
             <option [value]="name">{{ name }}</option>

@@ -12,8 +12,10 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
-import { type Example, EXAMPLES } from './examples';
+import { DATA } from './DATA';
+import type { Example } from './models';
 
+const { EXAMPLES } = DATA;
 const SOURCE = 'source of';
 
 function flushSources({ example }: { example: Example }): void {

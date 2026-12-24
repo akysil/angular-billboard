@@ -5,7 +5,7 @@ import { bb } from 'billboard.js';
 export class ChartController {
     private current: Chart | null = null;
 
-    create(element: HTMLElement, options: ChartOptions): Chart {
+    create({ element, options }: { element: HTMLElement; options: ChartOptions }): Chart {
         this.destroy();
         this.current = bb.generate({ ...options, bindto: element });
 
