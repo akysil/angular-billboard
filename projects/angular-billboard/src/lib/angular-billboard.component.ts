@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, Injector, input, NgZone, output, untracked } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, Injector, input, output, untracked } from '@angular/core';
 import type { Chart, ChartOptions } from 'billboard.js';
 
 import { ChartController } from './chart-controller';
@@ -26,7 +26,6 @@ export class AngularBillboardComponent {
     private readonly controller = new ChartController();
     private readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly injector = inject(Injector);
-    private readonly zone = inject(NgZone);
 
     /**
      * Emits the billboard.js chart each time one is created.
@@ -50,7 +49,7 @@ export class AngularBillboardComponent {
     }
 
     private render({ options }: { options: ChartOptions }): void {
-        const chart = this.zone.runOutsideAngular(() => this.controller.create({ element: this.element, options }));
+        const chart = this.controller.create({ element: this.element, options });
 
         this.chartInit.emit(chart);
     }
