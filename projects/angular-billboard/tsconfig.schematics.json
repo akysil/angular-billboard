@@ -12,6 +12,6 @@
         "target": "ES2022",
         "types": ["node"]
     },
-    "exclude": ["schematics/**/*.spec.ts"],
+    "exclude": ["schematics/**/*.test.ts"],
     "include": ["schematics/**/*.ts"]
 }

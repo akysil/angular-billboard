@@ -3,7 +3,7 @@ import type { ViteUserConfig } from 'vitest/config';
 export default {
     test: {
         coverage: {
-            exclude: ['**/*.spec.ts'],
+            exclude: ['**/*.test.ts'],
             include: ['projects/angular-billboard/schematics/**/*.ts'],
             provider: 'v8',
             reporter: ['text', 'html', 'lcov'],
@@ -15,6 +15,6 @@ export default {
                 statements: 100,
             },
         },
-        include: ['projects/angular-billboard/schematics/**/*.spec.ts'],
+        include: ['projects/angular-billboard/schematics/**/*.test.ts'],
     },
 } satisfies ViteUserConfig;

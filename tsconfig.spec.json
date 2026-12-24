@@ -8,5 +8,5 @@
         "types": ["node"]
     },
     "extends": "./tsconfig.json",
-    "include": ["projects/angular-billboard/src/**/*.spec.ts", "projects/demo/src/**/*.spec.ts", "projects/**/*.d.ts"]
+    "include": ["projects/angular-billboard/src/**/*.test.ts", "projects/demo/src/**/*.test.ts", "projects/**/*.d.ts"]
 }

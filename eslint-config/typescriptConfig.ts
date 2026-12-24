@@ -122,14 +122,14 @@ export const typescriptConfig = defineConfig([
     },
     {
         files: ['**/*.ts'],
-        ignores: ['**/*.spec.ts'],
+        ignores: ['**/*.test.ts'],
         rules: {
             'no-restricted-syntax': ['error', NO_INLINE_HTML],
         },
     },
     {
         extends: [vitest.configs.recommended],
-        files: ['**/*.spec.ts'],
+        files: ['**/*.test.ts'],
         rules: {
             'no-restricted-syntax': ['error', NO_CONST_IN_DESCRIBE],
         },
