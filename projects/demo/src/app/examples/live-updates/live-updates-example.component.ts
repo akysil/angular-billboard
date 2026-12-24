@@ -4,12 +4,12 @@ import { type Chart, type ChartOptions, spline } from 'billboard.js';
 
 const POINTS = 10;
 
-function wave(name: string, step: number, phase: number): [string, ...number[]] {
+function wave({ name, phase, step }: { name: string; phase: number; step: number }): [string, ...number[]] {
     return [name, ...Array.from({ length: POINTS }, (_, index) => Math.round(100 + 80 * Math.sin((step + index) / 2 + phase)))];
 }
 
-function columns(step: number): [string, ...number[]][] {
-    return [wave('cpu', step, 0), wave('memory', step, 2)];
+function columns({ step }: { step: number }): [string, ...number[]][] {
+    return [wave({ name: 'cpu', phase: 0, step }), wave({ name: 'memory', phase: 2, step })];
 }
 
 @Component({
@@ -25,7 +25,7 @@ export class LiveUpdatesExampleComponent {
 
     readonly options: ChartOptions = {
         data: {
-            columns: columns(0),
+            columns: columns({ step: 0 }),
             type: spline(),
         },
     };
@@ -38,6 +38,6 @@ export class LiveUpdatesExampleComponent {
 
     update(): void {
         this.step += 1;
-        this.chart?.load({ columns: columns(this.step) });
+        this.chart?.load({ columns: columns({ step: this.step }) });
     }
 }

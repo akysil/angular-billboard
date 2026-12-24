@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, forkJoin, map, type Observable, of, switchMap } from 'rxjs';
 
-export interface SourceFile {
+interface SourceFile {
     /** `null` when the file could not be loaded. */
     code: null | string;
     /** Relative to `examples/`. */
@@ -23,10 +23,10 @@ export class SourceCodeComponent {
     /** Relative to `examples/`. */
     readonly files = input.required<string[]>();
 
-    readonly sources = toSignal(toObservable(this.files).pipe(switchMap((paths) => forkJoin(paths.map((path) => this.load(path))))), { initialValue: [] });
+    readonly sources = toSignal(toObservable(this.files).pipe(switchMap((paths) => forkJoin(paths.map((path) => this.load({ path }))))), { initialValue: [] });
 
     /** A failed request only marks its file as unavailable, so the other files still show. */
-    private load(path: string): Observable<SourceFile> {
+    private load({ path }: { path: string }): Observable<SourceFile> {
         return this.http.get(`examples/${path}`, { responseType: 'text' }).pipe(
             map((code): SourceFile => ({ code, path })),
             catchError(() => of<SourceFile>({ code: null, path })),

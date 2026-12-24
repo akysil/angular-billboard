@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { version } from '../../../angular-billboard/package.json';
 
-import { EXAMPLES } from './examples';
+import { DATA } from './DATA';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,7 +14,7 @@ import { EXAMPLES } from './examples';
     templateUrl: './app.component.html',
 })
 export class AppComponent {
-    readonly examples = EXAMPLES;
+    readonly examples = DATA.EXAMPLES;
     readonly versions = {
         angular: VERSION.full,
         angularBillboard: version,

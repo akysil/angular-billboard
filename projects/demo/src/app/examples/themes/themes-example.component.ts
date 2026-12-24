@@ -44,13 +44,13 @@ export class ThemesExampleComponent {
         });
     }
 
-    select(theme: string): void {
+    select({ theme }: { theme: string }): void {
         this.theme.set(theme);
         this.pending?.remove();
         this.pending = null;
 
         if (!theme) {
-            this.useStylesheet(null, '');
+            this.useStylesheet({ stylesheet: null, theme: '' });
 
             return;
         }
@@ -60,7 +60,7 @@ export class ThemesExampleComponent {
         stylesheet.rel = 'stylesheet';
         // The demo copies billboard.js/dist/theme/*.min.css to themes/ (see "assets" in angular.json).
         stylesheet.href = `themes/${theme}.min.css`;
-        stylesheet.addEventListener('load', () => stylesheet === this.pending && this.useStylesheet(stylesheet, theme));
+        stylesheet.addEventListener('load', () => stylesheet === this.pending && this.useStylesheet({ stylesheet, theme }));
         stylesheet.addEventListener('error', () => {
             if (stylesheet === this.pending) {
                 stylesheet.remove();
@@ -80,7 +80,7 @@ export class ThemesExampleComponent {
         delete (this.document.body as unknown as Record<string, unknown>)[COLOR_CACHE];
     }
 
-    private useStylesheet(stylesheet: HTMLLinkElement | null, theme: string): void {
+    private useStylesheet({ stylesheet, theme }: { stylesheet: HTMLLinkElement | null; theme: string }): void {
         this.applied?.remove();
         this.applied = stylesheet;
         this.appliedTheme = theme;

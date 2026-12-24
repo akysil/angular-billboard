@@ -43,14 +43,14 @@ export class AngularBillboardComponent {
 
         effect((onCleanup) => {
             const options = this.options();
-            const pendingRender = untracked(() => afterNextRender(() => this.render(options), { injector: this.injector }));
+            const pendingRender = untracked(() => afterNextRender(() => this.render({ options }), { injector: this.injector }));
 
             onCleanup(() => pendingRender.destroy());
         });
     }
 
-    private render(options: ChartOptions): void {
-        const chart = this.zone.runOutsideAngular(() => this.controller.create(this.element, options));
+    private render({ options }: { options: ChartOptions }): void {
+        const chart = this.zone.runOutsideAngular(() => this.controller.create({ element: this.element, options }));
 
         this.chartInit.emit(chart);
     }

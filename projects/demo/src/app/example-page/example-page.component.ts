@@ -1,8 +1,8 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, type Type } from '@angular/core';
 
-import type { Example } from '../examples';
-import { SourceCodeComponent } from '../source-code/source-code.component';
+import type { Example } from '../models';
+import { SourceCodeComponent } from '../source-code';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,

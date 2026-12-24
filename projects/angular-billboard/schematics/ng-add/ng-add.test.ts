@@ -7,9 +7,11 @@ import type { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { SchematicTestRunner } from '@angular-devkit/schematics/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET, ngAdd } from './index';
-import type { Schema } from './schema';
+import { CONSTANTS } from './CONSTANTS';
+import type { Schema } from './models';
+import { ngAdd } from './ng-add';
 
+const { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET } = CONSTANTS;
 const APP = 'chart-app';
 const LIBRARY = 'chart-lib';
 const APP_STYLESHEET = `projects/${APP}/src/styles.css`;

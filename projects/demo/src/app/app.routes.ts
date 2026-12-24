@@ -1,7 +1,9 @@
 import type { Routes } from '@angular/router';
 
-import { ExamplePageComponent } from './example-page/example-page.component';
-import { EXAMPLES } from './examples';
+import { DATA } from './DATA';
+import { ExamplePageComponent } from './example-page';
+
+const { EXAMPLES } = DATA;
 
 export const routes: Routes = [
     ...EXAMPLES.map((example) => ({
