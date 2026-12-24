@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-
 import { AngularBillboardComponent } from 'angular-billboard';
 import { type ChartOptions, donut, pie } from 'billboard.js';
 

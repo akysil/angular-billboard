@@ -1,129 +1,129 @@
 name: CI
 
 on:
-  pull_request: {}
-  push:
-    branches:
-      - main
-      - 'v*.x'
+    pull_request: {}
+    push:
+        branches:
+            - main
+            - 'v*.x'
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    group: ci-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ci:
-    name: CI
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      current-starter: ${{ steps.starter.outputs.current }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+    ci:
+        name: CI
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        outputs:
+            current-starter: ${{ steps.starter.outputs.current }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
 
-      - name: Install
-        run: npm ci
+            - name: Install
+              run: npm ci
 
-      - name: Lint
-        run: npm run lint
+            - name: Lint
+              run: npm run lint
 
-      - name: Check for JavaScript files
-        run: |
-          files=$(git ls-files '*.js' '*.mjs' '*.cjs')
-          if [ -n "$files" ]; then
-            echo "::error::Write these in TypeScript instead: $files"
-            exit 1
-          fi
+            - name: Check for JavaScript files
+              run: |
+                  files=$(git ls-files '*.js' '*.mjs' '*.cjs')
+                  if [ -n "$files" ]; then
+                    echo "::error::Write these in TypeScript instead: $files"
+                    exit 1
+                  fi
 
-      - name: Type-check scripts
-        run: npx tsc -p scripts/tsconfig.json
+            - name: Type-check scripts
+              run: npx tsc -p scripts/tsconfig.json
 
-      - name: Type-check ESLint config
-        run: npx tsc -p eslint-config/tsconfig.json
+            - name: Type-check ESLint config
+              run: npx tsc -p eslint-config/tsconfig.json
 
-      - name: Unit tests with coverage
-        run: npm test
+            - name: Unit tests with coverage
+              run: npm test
 
-      - name: Build library
-        run: npm run build
+            - name: Build library
+              run: npm run build
 
-      - name: Pack library
-        run: |
-          tarball=$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --loglevel=error)
-          echo "LIBRARY_TARBALL=$RUNNER_TEMP/$tarball" >> "$GITHUB_ENV"
+            - name: Pack library
+              run: |
+                  tarball=$(npm pack ./dist/angular-billboard --pack-destination "$RUNNER_TEMP" --loglevel=error)
+                  echo "LIBRARY_TARBALL=$RUNNER_TEMP/$tarball" >> "$GITHUB_ENV"
 
-      - name: Build the current StackBlitz starter
-        id: starter
-        run: |
-          current="examples/stackblitz-ng$(node -p "require('@angular/core/package.json').version.split('.')[0]")/"
-          if [ ! -d "$current" ]; then
-            echo "::error::Add the starter for the workspace's Angular line: $current"
-            exit 1
-          fi
-          echo "current=$current" >> "$GITHUB_OUTPUT"
-          cd "$current"
-          npm install --no-package-lock --no-save "$LIBRARY_TARBALL"
-          npm run build
+            - name: Build the current StackBlitz starter
+              id: starter
+              run: |
+                  current="examples/stackblitz-ng$(node -p "require('@angular/core/package.json').version.split('.')[0]")/"
+                  if [ ! -d "$current" ]; then
+                    echo "::error::Add the starter for the workspace's Angular line: $current"
+                    exit 1
+                  fi
+                  echo "current=$current" >> "$GITHUB_OUTPUT"
+                  cd "$current"
+                  npm install --no-package-lock --no-save "$LIBRARY_TARBALL"
+                  npm run build
 
-      # Runs outside the workspace, whose own Angular CLI would otherwise take over.
-      - name: Check ng add
-        working-directory: ${{ runner.temp }}
-        run: |
-          npx --yes "@angular/cli@$(node -p "require('$GITHUB_WORKSPACE/node_modules/@angular/cli/package.json').version")" new consumer --defaults --skip-git --skip-tests --ssr
-          cd consumer
-          npx ng add "$LIBRARY_TARBALL" --skip-confirmation
-          npm ls angular-billboard billboard.js
-          npx ng build
-          grep -q '\.bb' dist/consumer/browser/styles-*.css
+            # Runs outside the workspace, whose own Angular CLI would otherwise take over.
+            - name: Check ng add
+              working-directory: ${{ runner.temp }}
+              run: |
+                  npx --yes "@angular/cli@$(node -p "require('$GITHUB_WORKSPACE/node_modules/@angular/cli/package.json').version")" new consumer --defaults --skip-git --skip-tests --ssr
+                  cd consumer
+                  npx ng add "$LIBRARY_TARBALL" --skip-confirmation
+                  npm ls angular-billboard billboard.js
+                  npx ng build
+                  grep -q '\.bb' dist/consumer/browser/styles-*.css
 
-      # A development build logs hydration results and mismatches.
-      - name: Check hydration
-        run: |
-          cp -r e2e/hydration/src/. "$RUNNER_TEMP/consumer/src/"
-          (cd "$RUNNER_TEMP/consumer" && npx ng build --configuration development)
-          npx playwright install --with-deps chromium
-          npx tsx scripts/checkHydration "$RUNNER_TEMP/consumer"
+            # A development build logs hydration results and mismatches.
+            - name: Check hydration
+              run: |
+                  cp -r e2e/hydration/src/. "$RUNNER_TEMP/consumer/src/"
+                  (cd "$RUNNER_TEMP/consumer" && npx ng build --configuration development)
+                  npx playwright install --with-deps chromium
+                  npx tsx scripts/checkHydration "$RUNNER_TEMP/consumer"
 
-      - name: Check README samples
-        run: npm run check:readme
+            - name: Check README samples
+              run: npm run check:readme
 
-      - name: Build demo
-        run: npm run build:demo
+            - name: Build demo
+              run: npm run build:demo
 
-      - name: Check package
-        run: npm run check:package
+            - name: Check package
+              run: npm run check:package
 
-  # Older Angular lines don't all support the workspace's Node, so their starters build their published release on Node 22.
-  older-starters:
-    name: Older starters
-    needs: ci
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+    # Older Angular lines don't all support the workspace's Node, so their starters build their published release on Node 22.
+    older-starters:
+        name: Older starters
+        needs: ci
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
 
-      - name: Build the older StackBlitz starters
-        env:
-          CURRENT_STARTER: ${{ needs.ci.outputs.current-starter }}
-        run: |
-          for starter in examples/stackblitz-ng*/; do
-            if [ "$starter" != "$CURRENT_STARTER" ]; then
-              (cd "$starter" && npm install --no-package-lock && npm run build)
-            fi
-          done
+            - name: Build the older StackBlitz starters
+              env:
+                  CURRENT_STARTER: ${{ needs.ci.outputs.current-starter }}
+              run: |
+                  for starter in examples/stackblitz-ng*/; do
+                    if [ "$starter" != "$CURRENT_STARTER" ]; then
+                      (cd "$starter" && npm install --no-package-lock && npm run build)
+                    fi
+                  done

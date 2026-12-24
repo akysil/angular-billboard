@@ -6,7 +6,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-
 import type { Chart } from 'billboard.js';
 import { bb } from 'billboard.js';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';

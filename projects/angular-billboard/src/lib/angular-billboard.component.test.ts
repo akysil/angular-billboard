@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, NgZone, provideZonelessChangeDetection, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-
 import type { Chart, ChartOptions } from 'billboard.js';
 import { bb } from 'billboard.js';
 import { afterEach, beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';

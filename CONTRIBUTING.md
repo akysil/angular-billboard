@@ -23,17 +23,17 @@ Releases are made with [Changesets](https://github.com/changesets/changesets). A
 
 Use the latest Node 26 release selected by `.nvmrc`, then install with `npm ci`.
 
-| Command | What it does |
-| --- | --- |
-| `npm run lint` | ESLint and Prettier over the whole workspace (`npm run lint:fix` fixes what it can) |
-| `npm test` | Angular and schematic unit tests with coverage |
-| `npm run test:watch` | Watch Angular library and demo unit tests, without coverage |
-| `npm run test:watch:schematics` | Watch `ng add` schematic unit tests, without coverage |
-| `npm run build` | Builds the library and its `ng add` schematic into `dist/angular-billboard` |
-| `npm run build:demo` | Builds the demo application |
-| `npm run check:readme` | Compiles the TypeScript and HTML samples in `README.md` against the built library (run `npm run build` first) |
-| `npm run check:package` | Checks the built library package with publint and Are the Types Wrong, and that it contains the README and license (run `npm run build` first) |
-| `npm start` | Serves the demo application |
+| Command                         | What it does                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`                  | ESLint and Prettier over the whole workspace (`npm run lint:fix` fixes what it can)                                                            |
+| `npm test`                      | Angular and schematic unit tests with coverage                                                                                                 |
+| `npm run test:watch`            | Watch Angular library and demo unit tests, without coverage                                                                                    |
+| `npm run test:watch:schematics` | Watch `ng add` schematic unit tests, without coverage                                                                                          |
+| `npm run build`                 | Builds the library and its `ng add` schematic into `dist/angular-billboard`                                                                    |
+| `npm run build:demo`            | Builds the demo application                                                                                                                    |
+| `npm run check:readme`          | Compiles the TypeScript and HTML samples in `README.md` against the built library (run `npm run build` first)                                  |
+| `npm run check:package`         | Checks the built library package with publint and Are the Types Wrong, and that it contains the README and license (run `npm run build` first) |
+| `npm start`                     | Serves the demo application                                                                                                                    |
 
 The library lives in `projects/angular-billboard` and the demo app in `projects/demo`.
 
@@ -43,7 +43,7 @@ Follow the [axym](https://github.com/akysil/axym) standard at the version locked
 
 - Angular files keep the kebab-case names the Angular CLI generates, e.g. `angular-billboard.component.ts`, instead of axym's [export-matching names](node_modules/axym/docs/conventions.md#files-and-names). This applies to `projects/`, `examples/` and `e2e/`.
 - The library takes no new runtime dependencies; scripts and tooling add packages as devDependencies.
-- Start every `ts` and `html` code block in `README.md` with a file path of the matching extension, like `` ```ts src/app/chart.component.ts ``, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
+- Start every `ts` and `html` code block in `README.md` with a file path of the matching extension, like ` ```ts src/app/chart.component.ts `, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
 - Write scripts in TypeScript and run them with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
 - A script's entry file calls `main` and sets the exit code. Never import a script folder: it runs the script.
 - Keep HTML in `.html` files: component templates in `templateUrl` files, script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML in strings outside tests.

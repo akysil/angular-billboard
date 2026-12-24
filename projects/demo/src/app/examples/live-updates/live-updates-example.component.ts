@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
-
 import { AngularBillboardComponent } from 'angular-billboard';
 import { type Chart, type ChartOptions, spline } from 'billboard.js';
 

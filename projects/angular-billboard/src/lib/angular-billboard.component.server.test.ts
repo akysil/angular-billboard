@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, destroyPlatform, provideZoneChangeD
 import { bootstrapApplication } from '@angular/platform-browser';
 import { renderApplication } from '@angular/platform-server';
 import { provideServerRendering } from '@angular/ssr';
-
 import type { ChartOptions } from 'billboard.js';
 import { bb } from 'billboard.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
