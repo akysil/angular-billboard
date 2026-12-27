@@ -33,6 +33,10 @@ export const typescriptConfig = defineConfig([
         },
     },
     {
+        files: ['e2e/**/*.ts', 'examples/**/*.ts', 'projects/**/*.ts'],
+        rules: { 'axym/match-file-name': 'off' }, // The Angular CLI dictates kebab-case names
+    },
+    {
         files: ['**/*.ts'],
         ignores: ['**/*.test.ts'],
         rules: { 'no-restricted-syntax': ['error', NO_INLINE_HTML] },

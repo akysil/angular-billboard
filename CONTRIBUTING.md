@@ -39,7 +39,7 @@ The library lives in `projects/angular-billboard` and the demo app in `projects/
 
 ## Conventions
 
-Follow the [axym](https://github.com/akysil/axym) standard at the version locked in `package-lock.json`: [conventions](node_modules/axym/docs/conventions.md), [testing](node_modules/axym/docs/testing.md) and [contributing](node_modules/axym/docs/contributing.md). The links open after `npm ci`; [AGENTS.md](AGENTS.md) explains how to find the same version online. Only this project's additions are listed here.
+Follow the [axym](https://github.com/akysil/axym) standard at the version locked in `package-lock.json`: [conventions](node_modules/axym/docs/conventions.md), [testing](node_modules/axym/docs/testing.md) and [contributing](node_modules/axym/docs/contributing.md). The links open after `npm ci`. Only this project's additions are listed here.
 
 - Angular files keep the kebab-case names the Angular CLI generates, e.g. `angular-billboard.component.ts`, instead of axym's [export-matching names](node_modules/axym/docs/conventions.md#files-and-names). This applies to `projects/`, `examples/` and `e2e/`.
 - The library takes no new runtime dependencies; scripts and tooling add packages as devDependencies.

@@ -3,9 +3,6 @@
 ## Conventions
 
 Follow the [installed standard](node_modules/axym/docs/) for conventions, testing and contributing.
-If unavailable, read `packages["node_modules/axym"].version` from `package-lock.json` as VERSION.
-Use `https://github.com/akysil/axym/tree/v<VERSION>/docs` with that value.
-If the version or its docs are unavailable, report the problem. Never substitute a moving branch.
 [CONTRIBUTING.md](CONTRIBUTING.md#conventions) holds this project's additions.
 
 ## Code Review Rules
