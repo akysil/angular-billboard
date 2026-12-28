@@ -17,6 +17,8 @@ Without the CLI, run: `npm install angular-billboard@<Angular major> billboard.j
 
 ## Versions
 
+Only the latest major gets fixes.
+
 | angular-billboard | Angular | Demo                                                        | StackBlitz                                                                                               |
 | ----------------- | ------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | 22.x              | ^22.0.0 | [v22 demo](https://akysil.github.io/angular-billboard/v22/) | [v22 starter](https://stackblitz.com/github/akysil/angular-billboard/tree/main/examples/stackblitz-ng22) |

@@ -4,14 +4,17 @@ updates:
       directory: /
       schedule:
           interval: weekly
+      open-pull-requests-limit: 0
       labels: ['type:chore', 'area:ci']
     - package-ecosystem: npm
       directory: /
       schedule:
           interval: weekly
+      open-pull-requests-limit: 0
       labels: ['type:chore', 'dependencies']
       groups:
           angular:
+              applies-to: security-updates
               patterns:
                   - '@angular/*'
                   - '@angular-devkit/*'
