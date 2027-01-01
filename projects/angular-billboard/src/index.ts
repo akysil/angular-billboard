@@ -1,1 +1,1 @@
-export * from './lib';
+export { AngularBillboardComponent } from './lib';
