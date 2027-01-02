@@ -15,7 +15,7 @@ const USAGE: Record<string, string> = {
  * `tsx scripts/release align` after `changeset version`, `tsx scripts/release plan <branch>` in the release workflow,
  * `tsx scripts/release plan-tag <branch> <tag>` in its manual run, or `tsx scripts/release check-dist-tag <version> <current>` before publishing.
  */
-export function main({ args, root = process.cwd() }: { args: string[]; root?: string }): string {
+export function run({ args, root = process.cwd() }: { args: string[]; root?: string }): string {
     const [command = '', ...rest] = args;
     const usage = USAGE[command];
 

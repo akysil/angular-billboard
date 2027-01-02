@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AngularBillboardComponent } from 'angular-billboard';
-import { bar, type ChartOptions } from 'billboard.js';
+import { bar, ChartOptions } from 'billboard.js';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { type JsonObject, logging } from '@angular-devkit/core';
-import type { Tree } from '@angular-devkit/schematics';
-import type { UnitTestTree } from '@angular-devkit/schematics/testing';
+import { JsonObject, logging } from '@angular-devkit/core';
+import { Tree } from '@angular-devkit/schematics';
+import { UnitTestTree } from '@angular-devkit/schematics/testing';
 import { SchematicTestRunner } from '@angular-devkit/schematics/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CONSTANTS } from './CONSTANTS';
-import type { Schema } from './models';
+import { Schema } from './models';
 import { ngAdd } from './ng-add';
 
 const { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET } = CONSTANTS;

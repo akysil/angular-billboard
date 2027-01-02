@@ -1,4 +1,4 @@
-import type { Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 
 import { DATA } from './DATA';
 import { ExamplePageComponent } from './example-page';

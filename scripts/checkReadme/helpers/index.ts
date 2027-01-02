@@ -1,2 +1,2 @@
-export * from './componentTemplateUrls';
-export * from './samplePath';
+export * from './getComponentTemplateUrls';
+export * from './validateSamplePath';

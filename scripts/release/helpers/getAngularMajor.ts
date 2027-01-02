@@ -2,7 +2,7 @@ import { minVersion } from 'semver';
 
 import { readLibrary } from './readLibrary';
 
-export function angularMajor({ root }: { root: string }): number {
+export function getAngularMajor({ root }: { root: string }): number {
     const range = readLibrary({ root }).peerDependencies['@angular/core'];
     const minimum = range ? minVersion(range) : null;
 

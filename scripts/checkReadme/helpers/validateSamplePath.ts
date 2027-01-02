@@ -1,7 +1,7 @@
 import { posix } from 'node:path';
 
 /** Validates the path of a compiled fence and adds it to `paths`. */
-export function samplePath({
+export function validateSamplePath({
     compiled,
     language,
     paths,

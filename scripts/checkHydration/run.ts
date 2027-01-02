@@ -22,7 +22,7 @@ declare global {
  * `tsx scripts/checkHydration <app>` serves a server-rendered app built from the `e2e/hydration` sources, then checks in a browser
  * that one chart hydrates without errors, is replaced when its options change, and is destroyed on navigation.
  */
-export async function main({ appDir }: { appDir: string }): Promise<string> {
+export async function run({ appDir }: { appDir: string }): Promise<string> {
     const app = resolve(appDir);
     const server = spawn(process.execPath, [join(app, 'dist', basename(app), 'server', 'server.mjs')], {
         env: { ...process.env, NG_ALLOWED_HOSTS: 'localhost', PORT: String(PORT) },

@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 
-export function git({ args, root }: { args: string[]; root: string }): string {
+export function runGit({ args, root }: { args: string[]; root: string }): string {
     const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
 
     if (result.status !== 0) {

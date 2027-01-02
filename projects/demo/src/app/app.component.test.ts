@@ -6,14 +6,14 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { Chart } from 'billboard.js';
+import { Chart } from 'billboard.js';
 import { bb } from 'billboard.js';
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, MockInstance, vi } from 'vitest';
 
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 import { DATA } from './DATA';
-import type { Example } from './models';
+import { Example } from './models';
 
 const { EXAMPLES } = DATA;
 const SOURCE = 'source of';
@@ -24,11 +24,11 @@ function flushSources({ example }: { example: Example }): void {
     }
 }
 
-function installedVersion({ packageJson }: { packageJson: string }): string {
+function readInstalledVersion({ packageJson }: { packageJson: string }): string {
     return (JSON.parse(readFileSync(packageJson, 'utf8')) as { version: string }).version;
 }
 
-function text({ element }: { element: Element | null }): string | undefined {
+function getText({ element }: { element: Element | null }): string | undefined {
     return element?.textContent?.trim();
 }
 
@@ -54,8 +54,8 @@ describe(AppComponent, () => {
         const fixture = TestBed.createComponent(AppComponent);
         fixture.detectChanges();
         const element = fixture.nativeElement as HTMLElement;
-        expect(text({ element: element.querySelector('h1') })).toBe('angular-billboard demo');
-        expect([...element.querySelectorAll('nav a')].map((link) => text({ element: link }))).toEqual(EXAMPLES.map((example) => example.title));
+        expect(getText({ element: element.querySelector('h1') })).toBe('angular-billboard demo');
+        expect([...element.querySelectorAll('nav a')].map((link) => getText({ element: link }))).toEqual(EXAMPLES.map((example) => example.title));
     });
 
     it('shows the versions it runs', async () => {
@@ -64,10 +64,10 @@ describe(AppComponent, () => {
         await fixture.componentInstance.versions.billboard;
         await fixture.whenStable();
         fixture.detectChanges();
-        const angularBillboard = installedVersion({ packageJson: 'projects/angular-billboard/package.json' });
-        const angular = installedVersion({ packageJson: 'node_modules/@angular/core/package.json' });
-        const billboard = installedVersion({ packageJson: 'node_modules/billboard.js/package.json' });
-        expect(text({ element: (fixture.nativeElement as HTMLElement).querySelector('.versions') })).toBe(
+        const angularBillboard = readInstalledVersion({ packageJson: 'projects/angular-billboard/package.json' });
+        const angular = readInstalledVersion({ packageJson: 'node_modules/@angular/core/package.json' });
+        const billboard = readInstalledVersion({ packageJson: 'node_modules/billboard.js/package.json' });
+        expect(getText({ element: (fixture.nativeElement as HTMLElement).querySelector('.versions') })).toBe(
             `angular-billboard ${angularBillboard} · Angular ${angular} · billboard.js ${billboard}`,
         );
     });
@@ -84,11 +84,11 @@ describe(AppComponent, () => {
         await harness.fixture.whenStable();
         harness.detectChanges();
         const element = harness.routeNativeElement!;
-        expect(text({ element: element.querySelector('h2') })).toBe(example.title);
+        expect(getText({ element: element.querySelector('h2') })).toBe(example.title);
         expect(element.querySelector('a')?.getAttribute('href')).toBe(example.upstream);
         expect(element.querySelectorAll('angular-billboard').length).toBeGreaterThan(0);
         expect(generate).toHaveBeenCalled();
-        expect([...element.querySelectorAll('figcaption')].map((caption) => text({ element: caption }))).toEqual(example.files);
-        expect([...element.querySelectorAll('pre')].map((code) => text({ element: code }))).toEqual(example.files.map((path) => `${SOURCE} ${path}`));
+        expect([...element.querySelectorAll('figcaption')].map((caption) => getText({ element: caption }))).toEqual(example.files);
+        expect([...element.querySelectorAll('pre')].map((code) => getText({ element: code }))).toEqual(example.files.map((path) => `${SOURCE} ${path}`));
     });
 });

@@ -1,7 +1,7 @@
 import { major as majorOf } from 'semver';
 
 import { fillTemplate } from './helpers';
-import type { SiteLine } from './models';
+import { SiteLine } from './models';
 
 export function renderIndex({ lines }: { lines: SiteLine[] }): string {
     const rows = lines.map(({ billboard, major, version }) => {

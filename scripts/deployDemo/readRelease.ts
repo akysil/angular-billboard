@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { SemVer } from 'semver';
 
-import { lockedVersion } from './helpers';
-import type { PackageLock, ReleaseDemo } from './models';
+import { getLockedVersion } from './helpers';
+import { PackageLock, ReleaseDemo } from './models';
 
 const DEMO_DIR = 'demo';
 const LOCK_FILE = 'package-lock.json';
@@ -16,8 +16,8 @@ export function readRelease({ dir, version }: { dir: string; version: string }):
     const lock = JSON.parse(readFileSync(join(dir, LOCK_FILE), 'utf8')) as PackageLock;
 
     return {
-        angular: lockedVersion({ lock, name: '@angular/core', release: version }),
-        billboard: lockedVersion({ lock, name: 'billboard.js', release: version }),
+        angular: getLockedVersion({ lock, name: '@angular/core', release: version }),
+        billboard: getLockedVersion({ lock, name: 'billboard.js', release: version }),
         demo: join(dir, DEMO_DIR),
         version,
     };
