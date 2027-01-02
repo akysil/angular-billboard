@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { gt, major as majorOf, SemVer } from 'semver';
 
-import type { ReleaseDemo, SiteLine } from './models';
+import { ReleaseDemo, SiteLine } from './models';
 import { renderIndex } from './renderIndex';
 
 /** Replaces `site`. Serves the highest release of each major; older demos stay on their GitHub Releases. */

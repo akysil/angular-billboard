@@ -6,7 +6,7 @@ import { CONSTANTS } from './CONSTANTS';
 const { PACKAGE_FILES } = CONSTANTS;
 
 /** npm always packs a package's README and LICENSE, so checking the built folder checks the tarball. */
-export function main({ packageDir, sourceDir = '.' }: { packageDir: string; sourceDir?: string }): string {
+export function run({ packageDir, sourceDir = '.' }: { packageDir: string; sourceDir?: string }): string {
     const problems = PACKAGE_FILES.flatMap((file) => {
         const packaged = join(packageDir, file);
 

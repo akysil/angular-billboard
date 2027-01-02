@@ -1,6 +1,6 @@
-import type { PackageLock } from '../models';
+import { PackageLock } from '../models';
 
-export function lockedVersion({ lock, name, release }: { lock: PackageLock; name: string; release: string }): string {
+export function getLockedVersion({ lock, name, release }: { lock: PackageLock; name: string; release: string }): string {
     const version = lock.packages?.[`node_modules/${name}`]?.version;
 
     if (!version) {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { major as majorOf } from 'semver';
 
 import { CONSTANTS } from './CONSTANTS';
-import { angularMajor, readLibrary } from './helpers';
+import { getAngularMajor, readLibrary } from './helpers';
 
 const { LIBRARY_DIR } = CONSTANTS;
 const PACKAGE_FILE = join(LIBRARY_DIR, 'package.json');
@@ -18,7 +18,7 @@ export function alignVersion({ root }: { root: string }): string {
     const library = readLibrary({ root });
     const { version } = library;
     const major = majorOf(version);
-    const angular = angularMajor({ root });
+    const angular = getAngularMajor({ root });
 
     if (major > angular) {
         throw new Error(`Version ${version} is ahead of Angular ${angular}: the major version follows Angular, so use a minor or patch changeset instead.`);

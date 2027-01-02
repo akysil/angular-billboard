@@ -3,7 +3,7 @@ const LATEST_TAG = 'latest';
 const LINE_BRANCH_PATTERN = /^v(\d+)\.x$/;
 
 /** `ngN` keeps an older line's `vN.x` branch from taking over `latest`. */
-export function distTag({ angular, branch }: { angular: number; branch: string }): string {
+export function getDistTag({ angular, branch }: { angular: number; branch: string }): string {
     if (branch === MAIN_BRANCH) {
         return LATEST_TAG;
     }

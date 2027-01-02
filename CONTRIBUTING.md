@@ -43,7 +43,7 @@ Follow the [axym](https://github.com/akysil/axym) standard at the version locked
 - The library takes no new runtime dependencies; scripts and tooling add packages as devDependencies.
 - Start every `ts` and `html` code block in `README.md` with a file path of the matching extension, like ` ```ts src/app/chart.component.ts `, and make every `html` block the `templateUrl` of a `ts` block. `npm run check:readme` writes the blocks to those paths and compiles them, templates included.
 - Write scripts in TypeScript and run them with `npx tsx scripts/<name>`. CI fails on any `.js`, `.mjs` or `.cjs` file.
-- A script's entry file calls `main` and sets the exit code. Never import a script folder: it runs the script.
+- A script's entry file calls `run` and sets the exit code. Never import a script folder: it runs the script.
 - Keep HTML in `.html` files: component templates in `templateUrl` files, script output in a script's `templates/` folder with `{{name}}` placeholders. ESLint flags HTML in strings outside tests.
 - `scripts/` and `eslintConfig/` have no unit tests; CI lints, type-checks and runs the `check*` scripts.
 

@@ -1,2 +1,2 @@
 export * from './fillTemplate';
-export * from './lockedVersion';
+export * from './getLockedVersion';

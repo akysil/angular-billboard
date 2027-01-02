@@ -1,6 +1,6 @@
 import ts from 'typescript';
 
-export function componentTemplateUrls({ code, fileName }: { code: string; fileName: string }): string[] {
+export function getComponentTemplateUrls({ code, fileName }: { code: string; fileName: string }): string[] {
     const source = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest);
 
     return source.statements.filter(ts.isClassDeclaration).flatMap((declaration) =>

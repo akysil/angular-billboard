@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AngularBillboardComponent } from 'angular-billboard';
-import { area, type ChartOptions } from 'billboard.js';
+import { area, ChartOptions } from 'billboard.js';
 
 const CHARTS = 12;
 
-function sparkline({ chart }: { chart: number }): ChartOptions {
+function createSparkline({ chart }: { chart: number }): ChartOptions {
     return {
         axis: {
             x: { show: false },
@@ -31,5 +31,5 @@ function sparkline({ chart }: { chart: number }): ChartOptions {
     templateUrl: './many-charts-example.component.html',
 })
 export class ManyChartsExampleComponent {
-    readonly charts = Array.from({ length: CHARTS }, (_, chart) => sparkline({ chart }));
+    readonly charts = Array.from({ length: CHARTS }, (_, chart) => createSparkline({ chart }));
 }

@@ -1,4 +1,4 @@
-import type { Chart, ChartOptions } from 'billboard.js';
+import { Chart, ChartOptions } from 'billboard.js';
 import { bb } from 'billboard.js';
 
 /** Plain TypeScript with no Angular dependency, so the same class works with every supported Angular version. */

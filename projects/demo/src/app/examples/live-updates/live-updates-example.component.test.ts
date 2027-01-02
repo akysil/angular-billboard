@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import type { Chart } from 'billboard.js';
+import { Chart } from 'billboard.js';
 import { bb } from 'billboard.js';
-import { afterEach, beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, Mock, MockInstance, vi } from 'vitest';
 
 import { LiveUpdatesExampleComponent } from './live-updates-example.component';
 

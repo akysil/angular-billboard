@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, NgZone, provideZonelessChangeDetection, signal } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { Chart, ChartOptions } from 'billboard.js';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Chart, ChartOptions } from 'billboard.js';
 import { bb } from 'billboard.js';
-import { beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
+import { beforeEach, describe, expect, it, Mock, MockInstance, vi } from 'vitest';
 
 import { AngularBillboardComponent } from './angular-billboard.component';
 
@@ -32,7 +32,7 @@ const CHANGE_DETECTION_MODES = [
     { name: 'zoneless', providers: [provideZonelessChangeDetection()], zoneless: true },
 ];
 
-function chartElement(): HTMLElement {
+function getChartElement(): HTMLElement {
     return (fixture.nativeElement as HTMLElement).querySelector('angular-billboard')!;
 }
 
@@ -80,7 +80,7 @@ describe(AngularBillboardComponent, () => {
 
         it('creates the chart once after render and emits it', async () => {
             await settle({ zoneless });
-            expect(generate).toHaveBeenCalledExactlyOnceWith({ ...first, bindto: chartElement() });
+            expect(generate).toHaveBeenCalledExactlyOnceWith({ ...first, bindto: getChartElement() });
             expect(host.charts).toEqual([generate.mock.results[0].value]);
         });
 
@@ -95,7 +95,7 @@ describe(AngularBillboardComponent, () => {
             expect(destroy).toHaveBeenCalledOnce();
             expect(destroy.mock.contexts[0]).toBe(old);
             expect(generate).toHaveBeenCalledTimes(2);
-            expect(generate).toHaveBeenLastCalledWith({ ...second, bindto: chartElement() });
+            expect(generate).toHaveBeenLastCalledWith({ ...second, bindto: getChartElement() });
             expect(host.charts).toHaveLength(2);
         });
 
@@ -106,12 +106,12 @@ describe(AngularBillboardComponent, () => {
             fixture.changeDetectorRef.detectChanges();
             await settle({ zoneless });
             expect(generate).toHaveBeenCalledTimes(2);
-            expect(generate).toHaveBeenLastCalledWith({ ...third, bindto: chartElement() });
+            expect(generate).toHaveBeenLastCalledWith({ ...third, bindto: getChartElement() });
             expect(host.charts).toHaveLength(2);
         });
 
         it('renders the host as a block, so billboard.js measures the component itself', () => {
-            expect(getComputedStyle(chartElement()).display).toBe('block');
+            expect(getComputedStyle(getChartElement()).display).toBe('block');
         });
 
         it('destroys the chart when the component is destroyed', () => {

@@ -1,18 +1,18 @@
 import { spawnSync } from 'node:child_process';
 import { posix } from 'node:path';
 
-import { angularMajor, distTag, git, isAncestor, stableVersionMajor, tagExists } from './helpers';
-import type { LibraryPackage, ReleasePlan } from './models';
+import { getAngularMajor, getDistTag, getStableVersionMajor, hasTag, isAncestor, runGit } from './helpers';
+import { LibraryPackage, ReleasePlan } from './models';
 
 const GIT_LIBRARY_DIR = posix.join('projects', 'angular-billboard');
 const GIT_PACKAGE_FILE = posix.join(GIT_LIBRARY_DIR, 'package.json');
 
 /** For a version tagged before the workflow published it. The tag must belong to the branch's line, so an older line never takes `latest`. */
 export function planTag({ branch, root, tag }: { branch: string; root: string; tag: string }): ReleasePlan {
-    const angular = angularMajor({ root });
-    const npmTag = distTag({ angular, branch });
+    const angular = getAngularMajor({ root });
+    const npmTag = getDistTag({ angular, branch });
 
-    if (!tagExists({ root, tag })) {
+    if (!hasTag({ root, tag })) {
         throw new Error(`Tag ${tag} does not exist.`);
     }
 
@@ -20,9 +20,9 @@ export function planTag({ branch, root, tag }: { branch: string; root: string; t
         throw new Error(`Tag ${tag} is not on branch ${branch}.`);
     }
 
-    const { version } = JSON.parse(git({ args: ['show', `${tag}:${GIT_PACKAGE_FILE}`], root })) as LibraryPackage;
+    const { version } = JSON.parse(runGit({ args: ['show', `${tag}:${GIT_PACKAGE_FILE}`], root })) as LibraryPackage;
 
-    const major = stableVersionMajor({ version });
+    const major = getStableVersionMajor({ version });
 
     if (tag !== `v${version}`) {
         throw new Error(`Tag ${tag} holds version ${version}.`);

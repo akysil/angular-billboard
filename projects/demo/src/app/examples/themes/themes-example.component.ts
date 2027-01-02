@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, DOCUMENT, inject, signal } from '@angular/core';
 import { AngularBillboardComponent } from 'angular-billboard';
-import { bar, type ChartOptions } from 'billboard.js';
+import { bar, ChartOptions } from 'billboard.js';
 
 /** The themes billboard.js ships in `billboard.js/dist/theme/`. */
 const THEMES = ['dark', 'datalab', 'graph', 'insight', 'modern'];

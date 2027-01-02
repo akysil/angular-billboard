@@ -2,8 +2,8 @@ import { fromMarkdown } from 'mdast-util-from-markdown';
 import { visit } from 'unist-util-visit';
 
 import { checkTemplates } from './checkTemplates';
-import { samplePath } from './helpers';
-import type { Sample } from './models';
+import { validateSamplePath } from './helpers';
+import { Sample } from './models';
 
 const COMPILED_LANGUAGES = new Map<string, 'html' | 'ts'>([
     ['html', 'html'],
@@ -24,7 +24,7 @@ export function extractSamples({ markdown }: { markdown: string }): Sample[] {
 
         if (compiled) {
             const words = meta?.trim().split(/\s+/) ?? [];
-            const path = samplePath({ compiled, language: lang ?? '', paths, where: `line ${position?.start.line}`, words });
+            const path = validateSamplePath({ compiled, language: lang ?? '', paths, where: `line ${position?.start.line}`, words });
 
             samples.push({ code: `${value}\n`, path });
         }

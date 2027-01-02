@@ -1,7 +1,7 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AngularBillboardComponent } from 'angular-billboard';
-import { bb, type ChartOptions, line } from 'billboard.js';
+import { bb, ChartOptions, line } from 'billboard.js';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,

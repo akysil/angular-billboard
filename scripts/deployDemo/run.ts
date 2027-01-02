@@ -6,7 +6,7 @@ import { buildSite } from './buildSite';
 import { readRelease } from './readRelease';
 
 /** `tsx scripts/deployDemo --releases <dir> --site <dir>`, where each subfolder of `--releases` is one release named after its version. */
-export function main({ args }: { args: string[] }): string {
+export function run({ args }: { args: string[] }): string {
     const { values } = parseArgs({
         args,
         options: {

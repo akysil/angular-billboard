@@ -1,4 +1,4 @@
-import type { ReleasePlan } from './models';
+import { ReleasePlan } from './models';
 
 /** `key=value` lines for `$GITHUB_OUTPUT`. */
 export function formatPlan({ plan: { mode, ...fields } }: { plan: ReleasePlan }): string {

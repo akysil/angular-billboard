@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { isJsonObject, type JsonValue, type logging } from '@angular-devkit/core';
-import { chain, type Rule, SchematicsException } from '@angular-devkit/schematics';
+import { isJsonObject, JsonValue, logging } from '@angular-devkit/core';
+import { chain, Rule, SchematicsException } from '@angular-devkit/schematics';
 import { addDependency, ExistingBehavior, updateWorkspace } from '@schematics/angular/utility';
 
 import { CONSTANTS } from './CONSTANTS';
-import type { Schema } from './models';
+import { Schema } from './models';
 
 const { BILLBOARD_PACKAGE, BILLBOARD_STYLESHEET } = CONSTANTS;
 

@@ -1,4 +1,4 @@
-import type { Example } from './models';
+import { Example } from './models';
 
 const BILLBOARD_DEMO = 'https://naver.github.io/billboard.js/demo/';
 

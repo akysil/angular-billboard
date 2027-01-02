@@ -1,6 +1,6 @@
-import type { Chart, ChartOptions } from 'billboard.js';
+import { Chart, ChartOptions } from 'billboard.js';
 import { bb } from 'billboard.js';
-import { beforeEach, describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
+import { beforeEach, describe, expect, it, Mock, MockInstance, vi } from 'vitest';
 
 import { ChartController } from './chart-controller';
 
